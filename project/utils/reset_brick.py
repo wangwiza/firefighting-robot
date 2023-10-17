@@ -22,6 +22,12 @@ def reset_brick():
     brickpi3.BrickPi3().reset_all()
     os.system("kill -INT `cat ~/brickpi3_pid`")
 
+def bp_reset_brick():
+    if is_raspberry_pi():
+        reset_brick()
+    else:
+        print("Run this script from the brick to reset its hardware.")
+        exit(1)
 
 if __name__ == "__main__":
     "Main entry point."
