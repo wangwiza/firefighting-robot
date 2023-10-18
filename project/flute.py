@@ -4,11 +4,6 @@
 from utils.sound import Sound
 import time
 from utils.brick import EV3UltrasonicSensor, wait_ready_sensors, reset_brick
-from time import sleep
-
-
-US_SENSOR_DATA_FILE = "../data_analysis/us_sensor.csv"
-
 
 tone1 = Sound(duration=10, volume=80, pitch="C5")
 tone2 = Sound(duration=10, volume=80, pitch="E5")

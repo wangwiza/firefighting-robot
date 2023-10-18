@@ -1,27 +1,27 @@
-from utils.brick import EV3UltrasonicSensor, wait_ready_sensors
-from scripts.reset_brick import reset_brick, is_raspberry_pi
+from utils.brick import EV3UltrasonicSensor, TouchSensor, Motor, wait_ready_sensors
+from utils.reset_brick import bp_reset_brick
 import time
 
 
 DRUM_ARM = Motor("A")
-START_BUTTON = TouchSensor(1)
+START_BUTTON = TouchSensor(2)
+EMERGENCY_STOP = TouchSensor(1)
 
 wait_ready_sensors()
 print("Done initializing code")
+
 
 try:
     print("Waiting for START...")
     while not START_BUTTON.is_pressed():
             pass
     print("Start Button pressed. Drumming activated.")
-    # DRUM_ARM.set_power(100)
-    # DRUM_ARM.set_dps(1)
-    DRUM_ARM.set_limits(power=100, dps=1)
+    DRUM_ARM.set_power(100)
     while True:
-         pass
+        if EMERGENCY_STOP.is_pressed():
+            break
 except KeyboardInterrupt:
     pass
 finally:
-    if is_raspberry_pi():
-        reset_brick()
+    bp_reset_brick()
     exit()
