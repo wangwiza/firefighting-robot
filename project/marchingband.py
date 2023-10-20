@@ -33,7 +33,7 @@ try:
         if EMERGENCY_STOP.is_pressed():
             break
         if DRUM_START_BUTTON.is_pressed():
-            DRUM_ARM.set_power(100)
+            DRUM_ARM.set_power(90)
         us_data = (
             FLUTE_SENSOR.get_value()
         )  # Float value in centimeters 0, capped to 255 cm

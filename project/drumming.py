@@ -16,7 +16,7 @@ try:
     while not START_BUTTON.is_pressed():
             pass
     print("Start Button pressed. Drumming activated.")
-    DRUM_ARM.set_power(100)
+    DRUM_ARM.set_power(90)
     while True:
         if EMERGENCY_STOP.is_pressed():
             break
