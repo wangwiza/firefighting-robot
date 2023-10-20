@@ -38,20 +38,19 @@ try:
         temp = us_data
         if us_data == 0:
             us_data = temp
-        else:
-            stop_all()
-            if 5 <= us_data and us_data <= 15 and not tone1.is_playing():
-                tone1.play()
-            elif 15 < us_data and us_data <= 25 and not tone2.is_playing():
-                tone2.play()
-            elif 25 < us_data and us_data <= 35 and not tone3.is_playing():
-                tone3.play()
-            elif 35 < us_data and us_data <= 45 and not tone4.is_playing():
-                tone4.play()
-            elif 45 < us_data and us_data <= 55 and not tone5.is_playing():
-                tone5.play()
-            elif 55 < us_data and us_data <= 65 and not tone6.is_playing():
-                tone6.play()
+        stop_all()
+        if 5 <= us_data and us_data <= 15 and not tone1.is_playing():
+            tone1.play()
+        elif 15 < us_data and us_data <= 25 and not tone2.is_playing():
+            tone2.play()
+        elif 25 < us_data and us_data <= 35 and not tone3.is_playing():
+            tone3.play()
+        elif 35 < us_data and us_data <= 45 and not tone4.is_playing():
+            tone4.play()
+        elif 45 < us_data and us_data <= 55 and not tone5.is_playing():
+            tone5.play()
+        elif 55 < us_data and us_data <= 65 and not tone6.is_playing():
+            tone6.play()
         if us_data is not None:  # If None is given, then data collection failed that time
             print(us_data)
 except BaseException as e:  # capture all exceptions including KeyboardInterrupt (Ctrl-C)
