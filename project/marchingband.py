@@ -35,9 +35,8 @@ try:
         if DRUM_START_BUTTON.is_pressed():
             DRUM_ARM.set_power(100)
         us_data = FLUTE_SENSOR.get_value() # Float value in centimeters 0, capped to 255 cm
-        temp = us_data
         if us_data == 0:
-            us_data = temp
+            pass
         elif 5 <= us_data and us_data <= 15 and not tone1.is_playing():
             stop_all()
             tone1.play()
