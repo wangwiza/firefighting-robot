@@ -39,7 +39,7 @@ try:
         )  # Float value in centimeters 0, capped to 255 cm
         temp = us_data
         if us_data == 0:
-            us_data = temp
+            pass
         elif 5 <= us_data and us_data <= 15 and not tone1.is_playing():
             stop_all()
             tone1.play()
@@ -61,13 +61,9 @@ try:
         elif (0 < us_data and us_data < 5) or (us_data > 65):
             stop_all()
 
-        if (
-            us_data is not None
-        ):  # If None is given, then data collection failed that time
+        if us_data is not None:  # If None is given, then data collection failed that time
             print(us_data)
-except (
-    BaseException
-) as e:  # capture all exceptions including KeyboardInterrupt (Ctrl-C)
+except BaseException as e:  # capture all exceptions including KeyboardInterrupt (Ctrl-C)
     print(e)
 finally:
     bp_reset_brick()
