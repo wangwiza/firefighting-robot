@@ -99,37 +99,48 @@ def astar(maze, start, end):
             open_list.append(child)
 
 def get_fires():
-    coords = input("Enter the three fire coordinates in order of visit: ")
+    coords = input("E.g. (1,2,'haha') (3,1,'funny') (3,3,'jomama')\nEnter the three fire coordinates in order of visit: ")
     return literal_eval(coords.replace(' ',','))
 
-def generate_map_with_fires(coords):
-    map = [[0, 0, 0, 0],
-           [0, 0, 1, 0],
+def generate_maze_with_fires(coords):
+    maze = [[0, 0, 0, 0],
            [0, 0, 0, 0],
-           [0, 1, 0, 1]]
+           [0, 0, 0, 0],
+           [0, 0, 0, 0]]
     for c in coords:
-        map[c[0]][c[1]] = 1
-    return map
+        maze[c[0]][c[1]] = 1
+    return maze
 
-def generate_path_from_fires(map, fires):
+def generate_path_from_fires(maze, fires):
     full_path = []
     start = (0,0)
     for fire in fires:
-        map[fire[0]][fire[1]] = 0
-        path = astar(map, st)
-        full_path.extend(astar(map, start, fire[:2])[:-1])
-        map[fire[0]][fire[1]] = 1
-        start = fire[:2]
-    full_path.extend(astar(map, start, (0,0)))
+        maze[fire[0]][fire[1]] = 0
+        path = astar(maze, start, fire[:2])[:-1]
+        full_path.extend(path)
+        maze[fire[0]][fire[1]] = 1
+        start = path[-1]
+    full_path.extend(astar(maze, start, (0,0)))
     return full_path
+
+def generate_shortest_extinguishing_path(maze, fires):
+    fire_orders = list(itertools.permutations(fires))
+    paths = [generate_path_from_fires(maze, order) for order in fire_orders]
+    return min(paths, key=len)
+
+def translate_path_to_movements(path):
+    movements = []
+    for i in range(len(path)-1):
+        movements.append((path[i+1][0]-path[i][0], path[i+1][1]-path[i][1]))
+    return movements
 
 def main():
     fires = get_fires()
-    map = generate_map_with_fires(fires)
-    path = generate_path_from_fires(map, fires)
-    print(path)
-    # fire_orders = list(itertools.permutations(fires)) # list of all possible fire orders
-    # for fire_order in 
+    maze = generate_maze_with_fires(fires)
+    shortest_path = generate_shortest_extinguishing_path(maze, fires)
+    print(shortest_path)
+    movements = translate_path_to_movements(shortest_path)
+    print(movements)
 
 
 if __name__ == '__main__':
