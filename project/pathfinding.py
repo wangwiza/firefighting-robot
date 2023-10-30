@@ -99,7 +99,7 @@ def astar(maze, start, end):
             open_list.append(child)
 
 def get_fires():
-    coords = input("E.g. (1,2,'sulfur') (3,1,'onii-chan') (3,3,'jomama')\nEnter the three fire coordinates + type: ")
+    coords = input("E.g. (1,2,'sulfur') (3,1,'onii-chan') (3,3,'jomama')\nEnter the three fire coordinates and types: ")
     return literal_eval(coords.replace(' ',','))
 
 def generate_maze_with_fires(coords):
