@@ -34,6 +34,7 @@ BP = None
 try:
     from brickpi3 import Enumeration, FirmwareVersionError, SensorError, BrickPi3
     import spidev
+    print("what")
     BP = BrickPi3()  # The BrickPi3 instance
 except (ModuleNotFoundError, OSError, TypeError) as err:
     print('A BrickPi module is missing, or BrickPi is missing, intializing dummy BP', file=sys.stderr)
