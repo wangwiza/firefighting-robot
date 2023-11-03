@@ -1,6 +1,7 @@
 
 from utils.brick import BP, Motor
 import time
+from pathfinding import main
 
 FORWARD_SPEED = 0
 LEFT_MOTOR = Motor("A")
@@ -14,6 +15,12 @@ ORIENTTODEG = RB/RW
 dist = 33
 angle = 90
 speed = 50 #deg/sec
+
+LEFT_MOTOR.set_limits(12)
+RIGHT_MOTOR.set_limits(12)
+
+
+
 def forward():
     time.sleep(2)
     LEFT_MOTOR.set_position_relative(dist*DISTTODEG)
@@ -34,17 +41,58 @@ def right_rotation():
     except IOError as error:
         print(error)  
 
+def coordinateConversion():
+    #movements = main()
+    movements = [(0, 1), (0, 1), (0, 0), (0, 1), (1, 0), (1, 0), (0, 0), (0, -1), (0, -1), (0, 0), (-1, 0), (0, -1), (-1, 0)]
+    directions = ["up", "down", "left", "right"]
+    current_dir = directions.index("up")
+    def update_direction(current_direction, movement):
+        if movement == (0, 1):
+            if (current_dir == "up"):
+                right_rotation()
+            elif (current_dir == "down"):
+                left_rotation()
+            elif (current_dir == "left"):
+                right_rotation()
+                right_rotation()
+            forward() 
+        elif movement == (1, 0):
+            if (current_dir == "down"):
+                left_rotation()
+                left_rotation()
+            elif (current_dir == "left"):
+                right_rotation()
+            elif (current_dir == "right"):
+                left_rotation()
+            forward() 
+            
+        elif movement == (0, -1):
+            if (current_dir == "up"):
+                left_rotation()
+            elif (current_dir == "down"):
+                right_rotation()
+            elif (current_dir == "right"):
+                right_rotation()
+                right_rotation()
+            forward() 
+        elif movement == (-1, 0):
+            if (current_dir == "up"):
+                left_rotation()
+                left_rotation()
+            elif (current_dir == "left"):
+                left_rotation()
+            elif (current_dir == "right"):
+                right_rotation()
+            forward() 
+        else:
+            return current_direction
+
+    for movement in movements:
+        current_dir = update_direction(current_dir, movement)
+    
+
 try:
-    forward()
-    forward()
-    forward()
-    right_rotation()
-    right_rotation()
-    forward()
-    forward()
-    forward()
-    left_rotation()
-    left_rotation()
+    coordinateConversion()
     
     
 except KeyboardInterrupt:

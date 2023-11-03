@@ -141,6 +141,7 @@ def main():
     print(shortest_path)
     movements = translate_path_to_movements(shortest_path)
     print(movements)
+    return movements
 
 
 if __name__ == '__main__':
