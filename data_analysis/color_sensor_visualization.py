@@ -12,11 +12,8 @@ from ast import literal_eval
 from math import sqrt, e, pi
 from statistics import mean, stdev
 
-from matplotlib import pyplot as plt
-import numpy as np
 
-
-COLOR_SENSOR_DATA_FILE = "color_sensor.csv"
+COLOR_SENSOR_DATA_FILE = "wood_21.csv"
 
 
 def gaussian(x, values):
@@ -37,15 +34,10 @@ with open(COLOR_SENSOR_DATA_FILE, "r") as f:
         ### RATIO METHOD ###
         denominator = r + g + b
         
-        red.append(r / denominator)
-        green.append(g / denominator)
-        blue.append(b / denominator)
+        red.append(r)
+        green.append(g)
+        blue.append(b)
 
-
-x_values = np.linspace(0, 1, 255)  # 255 evenly spaced values between 0 and 1
-plt.plot(x_values, gaussian(x_values, red), color="r")
-plt.plot(x_values, gaussian(x_values, green), color="g")
-plt.plot(x_values, gaussian(x_values, blue), color="b")
-plt.xlabel("Normalized intensity value")
-plt.ylabel("Normalized intensity PDF by color")
-plt.show()
+print(mean(red))
+print(mean(green))
+print(mean(blue))

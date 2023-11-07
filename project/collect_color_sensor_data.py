@@ -41,7 +41,7 @@ def collect_color_sensor_data():
     finally: # After exiting while loop in try block by Ctrl-C
         print("Done collecting CS distance samples")
         output_file.close()
-        BP.reset_brick() # Turn off everything on the brick's hardware, and reset it
+        BP.reset_all() # Turn off everything on the brick's hardware, and reset it
         exit()
 
 
