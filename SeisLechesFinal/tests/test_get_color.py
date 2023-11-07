@@ -12,8 +12,8 @@ from time import sleep
 DELAY_TIME = 0.05
 
 
-# complete this based on your hardware setup
-CS_SENSOR = EV3ColorSensor(2)
+
+CS_SENSOR = EV3ColorSensor(1)
 
 wait_ready_sensors(True) # Input True to see what the robot is trying to initialize! False to be silent.
 
