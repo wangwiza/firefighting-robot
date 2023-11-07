@@ -19,6 +19,8 @@ def main():
             right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
             left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
             print((left_color, right_color))
+            # TODO: finish line following
+            
     except:
         pass
     finally:
