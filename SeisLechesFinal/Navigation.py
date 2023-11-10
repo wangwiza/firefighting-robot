@@ -1,6 +1,5 @@
 from utils.brick import BP, Motor
 import time
-from pathfinding import main
 
 FORWARD_SPEED = 0
 LEFT_MOTOR = Motor("A")
@@ -11,21 +10,21 @@ RW = 2.16
 RB = (19 - 0.5) / 2
 DISTTODEG = 180 / (3.1416 * RW)
 ORIENTTODEG = RB / RW
-dist = 33
-angle = 90
+UNIT_DIST = 33
+# angle = 90
 speed = 50  # deg/sec
 
 LEFT_MOTOR.set_limits(75)
 RIGHT_MOTOR.set_limits(75)
 
 
-def forward():
+def forward(dist: int):
     time.sleep(2)
     LEFT_MOTOR.set_position_relative(dist * DISTTODEG)
     RIGHT_MOTOR.set_position_relative(dist * DISTTODEG)
 
 
-def left_rotation():
+def left_rotation(angle: int):
     try:
         time.sleep(2)
         LEFT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
@@ -34,7 +33,7 @@ def left_rotation():
         pass
 
 
-def right_rotation():
+def right_rotation(angle: int):
     try:
         time.sleep(2)
         LEFT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
@@ -50,50 +49,53 @@ def coordinateConversion():
     for movement in movements:
         if movement == (0, 1):
             if current_dir == directions.index("up"):
-                right_rotation()
+                right_rotation(90)
             elif current_dir == directions.index("down"):
-                left_rotation()
+                left_rotation(90)
             elif current_dir == directions.index("left"):
-                right_rotation()
-                right_rotation()
+                right_rotation(90)
+                right_rotation(90)
             current_dir = directions.index("right")
-            forward()
+            forward(UNIT_DIST)
         elif movement == (1, 0):
             if current_dir == directions.index("down"):
-                left_rotation()
-                left_rotation()
+                left_rotation(90)
+                left_rotation(90)
             elif current_dir == directions.index("left"):
-                right_rotation()
+                right_rotation(90)
             elif current_dir == directions.index("right"):
-                left_rotation()
+                left_rotation(90)
             current_dir = directions.index("up")
-            forward()
+            forward(UNIT_DIST)
         elif movement == (0, -1):
             if current_dir == directions.index("up"):
-                left_rotation()
+                left_rotation(90)
             elif current_dir == directions.index("down"):
-                right_rotation()
+                right_rotation(90)
             elif current_dir == directions.index("right"):
-                right_rotation()
-                right_rotation()
+                right_rotation(90)
+                right_rotation(90)
             current_dir = directions.index("left")
-            forward()
+            forward(UNIT_DIST)
         elif movement == (-1, 0):
             if current_dir == directions.index("up"):
-                left_rotation()
-                left_rotation()
+                left_rotation(90)
+                left_rotation(90)
             elif current_dir == directions.index("left"):
-                left_rotation()
+                left_rotation(90)
             elif current_dir == directions.index("right"):
-                right_rotation()
+                right_rotation(90)
             current_dir = directions.index("down")
-            forward()
+            forward(UNIT_DIST)
         else:
             return current_dir
 
+def main():
+    try:
+        coordinateConversion()
 
-try:
-    coordinateConversion()
+    except KeyboardInterrupt:
+        BP.reset_all()
 
-except KeyboardInterrupt:
-    BP.reset_all()
+if __name__ == '__main__':
+    main()
