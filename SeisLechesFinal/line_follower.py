@@ -10,61 +10,105 @@ RIGHT_CS = EV3ColorSensor(1)
 LEFT_CS = EV3ColorSensor(4)
 
 FAST_POWER = 40
-SLOW_POWER = SLOW_POWER
+SLOW_POWER = 20
+SAMPLE_DELAY = 0.02
 
-wait_ready_sensors()
+POWER_LIMIT = 30
+SPEED_LIMIT = 720
+
+RW = 2.16
+RB = (19 - 0.5) / 2
+DISTTODEG = 180 / (3.1416 * RW)
+ORIENTTODEG = RB / RW
 
 
-def follow_line(color: str) -> None:
-    print("at green intersection")
-    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+def stop_both():
+    LEFT_MOTOR.set_power(0)
+    RIGHT_MOTOR.set_power(0)
+
+
+def backup():
+    LEFT_MOTOR.set_power(-20)
+    RIGHT_MOTOR.set_power(-20)
+    time.sleep(0.3)
+    stop_both()
+
+
+def left_rotation(angle: int):
+    try:
+        LEFT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
+        RIGHT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
+        LEFT_MOTOR.reset_encoder()
+        RIGHT_MOTOR.reset_encoder()
+        wait_for_motors()
+    except IOError as error:
+        print(error)
+
+
+def right_rotation(angle: int):
+    try:
+        LEFT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
+        RIGHT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
+        LEFT_MOTOR.reset_encoder()
+        RIGHT_MOTOR.reset_encoder()
+        wait_for_motors()
+    except IOError as error:
+        print(error)
+
+
+def follow_line(color):
+    print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-    while right_color == "GREEN" or left_color == "GREEN":
-        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    while left_color == "GREEN" or right_color == "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-        if right_color == color:
-            LEFT_MOTOR.set_power(FAST_POWER)
-        elif left_color == color:
-            RIGHT_MOTOR.set_power(FAST_POWER)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        LEFT_MOTOR.set_power(SLOW_POWER)
+        RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    stop_both()
+    print("following road")
+    while not (left_color == "GREEN" or right_color == "GREEN"):
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == color:
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        elif right_color == color:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
         else:
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
-        time.sleep(0.1)
-    print("out of green")
-    time.sleep(2)
-    while True:
-        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-        if left_color == color:
-            LEFT_MOTOR.set_power(SLOW_POWER)
-            RIGHT_MOTOR.set_power(FAST_POWER)
-        elif right_color == color:
-            LEFT_MOTOR.set_power(FAST_POWER)
-            RIGHT_MOTOR.set_power(SLOW_POWER)
-        elif left_color == "WOOD" and right_color == "WOOD":
-            LEFT_MOTOR.set_power(SLOW_POWER)
-            RIGHT_MOTOR.set_power(SLOW_POWER)
-        elif left_color == "GREEN" and right_color == "GREEN":
-            LEFT_MOTOR.set_power(0)
-            RIGHT_MOTOR.set_power(0)
-            break
+        time.sleep(SAMPLE_DELAY)
+    time.sleep(0.5)
+    stop_both()
+    print("arrived")
+
+
+def wait_for_motors():
+    while LEFT_MOTOR.get_dps() or RIGHT_MOTOR.get_dps():
         time.sleep(0.1)
 
 
 def main():
+    wait_ready_sensors()
     print("in main")
     try:
+        # while True:
+        #     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        #     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        #     print((left_color, right_color))
+        #     time.sleep(SAMPLE_DELAY)
         follow_line("RED")
-        time.sleep(2)
-        right_rotation(45)
-        time.sleep(2)
+        right_rotation(90)
         follow_line("BLUE")
-        time.sleep(2)
+        left_rotation(90)
+
     except:
         pass
     finally:
         BP.reset_all()
-        bp_reset_brick()
         exit()
 
 
