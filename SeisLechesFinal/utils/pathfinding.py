@@ -1,7 +1,8 @@
 from ast import literal_eval
 import itertools
 
-class Node():
+
+class Node:
     """A node class for A* Pathfinding"""
 
     def __init__(self, parent=None, position=None):
@@ -34,7 +35,6 @@ def astar(maze, start, end):
 
     # Loop until you find the end
     while len(open_list) > 0:
-
         # Get the current node
         current_node = open_list[0]
         current_index = 0
@@ -54,17 +54,24 @@ def astar(maze, start, end):
             while current is not None:
                 path.append(current.position)
                 current = current.parent
-            return path[::-1] # Return reversed path
+            return path[::-1]  # Return reversed path
 
         # Generate children
         children = []
-        for new_position in [(0, -1), (0, 1), (-1, 0), (1, 0)]: # Adjacent squares
-
+        for new_position in [(0, -1), (0, 1), (-1, 0), (1, 0)]:  # Adjacent squares
             # Get node position
-            node_position = (current_node.position[0] + new_position[0], current_node.position[1] + new_position[1])
+            node_position = (
+                current_node.position[0] + new_position[0],
+                current_node.position[1] + new_position[1],
+            )
 
             # Make sure within range
-            if node_position[0] > (len(maze) - 1) or node_position[0] < 0 or node_position[1] > (len(maze[len(maze)-1]) -1) or node_position[1] < 0:
+            if (
+                node_position[0] > (len(maze) - 1)
+                or node_position[0] < 0
+                or node_position[1] > (len(maze[len(maze) - 1]) - 1)
+                or node_position[1] < 0
+            ):
                 continue
 
             # Make sure walkable terrain
@@ -79,7 +86,6 @@ def astar(maze, start, end):
 
         # Loop through children
         for child in children:
-
             # Child is on the closed list
             for closed_child in closed_list:
                 if child == closed_child:
@@ -87,7 +93,9 @@ def astar(maze, start, end):
 
             # Create the f, g, and h values
             child.g = current_node.g + 1
-            child.h = ((child.position[0] - end_node.position[0]) ** 2) + ((child.position[1] - end_node.position[1]) ** 2)
+            child.h = ((child.position[0] - end_node.position[0]) ** 2) + (
+                (child.position[1] - end_node.position[1]) ** 2
+            )
             child.f = child.g + child.h
 
             # Child is already in the open list
@@ -98,41 +106,53 @@ def astar(maze, start, end):
             # Add the child to the open list
             open_list.append(child)
 
+
 def get_fires():
-    coords = input("E.g. (1,2,'sulfur') (3,1,'onii-chan') (3,3,'jomama')\nEnter the three fire coordinates and types: ")
-    return literal_eval(coords.replace(' ',','))
+    coords = input(
+        "E.g. 1,2,B,2,2,A,3,0,E\nEnter the three fire coordinates and types: "
+    ).split(',')
+    result = [
+        (int(coords[i]), int(coords[i + 1]), coords[i + 2])
+        for i in range(0, len(coords), 3)
+    ]
+    return result
+
 
 def generate_maze_with_fires(coords):
-    maze = [[0, 0, 0, 0],
-           [0, 0, 0, 0],
-           [0, 0, 0, 0],
-           [0, 0, 0, 0]]
+    maze = [[0, 0, 0, 0], 
+            [0, 0, 0, 0], 
+            [0, 0, 0, 0], 
+            [0, 0, 0, 0]]
     for c in coords:
         maze[c[0]][c[1]] = 1
     return maze
 
+
 def generate_path_from_fires(maze, fires):
     full_path = []
-    start = (0,0)
+    start = (0, 0)
     for fire in fires:
         maze[fire[0]][fire[1]] = 0
         path = astar(maze, start, fire[:2])[:-1]
         full_path.extend(path)
         maze[fire[0]][fire[1]] = 1
         start = path[-1]
-    full_path.extend(astar(maze, start, (0,0)))
+    full_path.extend(astar(maze, start, (0, 0)))
     return full_path
+
 
 def generate_shortest_extinguishing_path(maze, fires):
     fire_orders = list(itertools.permutations(fires))
     paths = [generate_path_from_fires(maze, order) for order in fire_orders]
     return min(paths, key=len)
 
+
 def translate_path_to_movements(path):
     movements = []
-    for i in range(len(path)-1):
-        movements.append((path[i+1][0]-path[i][0], path[i+1][1]-path[i][1]))
+    for i in range(len(path) - 1):
+        movements.append((path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]))
     return movements
+
 
 def main():
     fires = get_fires()
@@ -143,5 +163,5 @@ def main():
     print(movements)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
