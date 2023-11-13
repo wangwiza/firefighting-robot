@@ -9,7 +9,7 @@ LEFT_MOTOR = Motor("D")
 RIGHT_CS = EV3ColorSensor(1)
 LEFT_CS = EV3ColorSensor(4)
 
-FAST_POWER = 40
+FAST_POWER = 30
 SLOW_POWER = 20
 SAMPLE_DELAY = 0.02
 
@@ -35,25 +35,30 @@ def backup():
 
 
 def left_rotation(angle: int):
-    try:
-        LEFT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
-        RIGHT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
-        LEFT_MOTOR.reset_encoder()
-        RIGHT_MOTOR.reset_encoder()
-        wait_for_motors()
-    except IOError as error:
-        print(error)
+    print("rotating left")
+    LEFT_MOTOR.reset_encoder()
+    RIGHT_MOTOR.reset_encoder()
+    start = RIGHT_MOTOR.get_position()
+    LEFT_MOTOR.set_power(-20)
+    RIGHT_MOTOR.set_power(20)
+    while RIGHT_MOTOR.get_position() < start + (angle-5)*ORIENTTODEG:
+        print((start, LEFT_MOTOR.get_position()))
+    stop_both()
+
 
 
 def right_rotation(angle: int):
-    try:
-        LEFT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
-        RIGHT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
-        LEFT_MOTOR.reset_encoder()
-        RIGHT_MOTOR.reset_encoder()
-        wait_for_motors()
-    except IOError as error:
-        print(error)
+    print("rotating right")
+    LEFT_MOTOR.reset_encoder()
+    RIGHT_MOTOR.reset_encoder()
+    start = LEFT_MOTOR.get_position()
+    LEFT_MOTOR.set_power(20)
+    RIGHT_MOTOR.set_power(-20)
+    while LEFT_MOTOR.get_position() < start + (angle-5)*ORIENTTODEG:
+        print((start, LEFT_MOTOR.get_position()))
+    stop_both()
+
+
 
 
 def follow_line(color):
@@ -72,22 +77,22 @@ def follow_line(color):
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
         if left_color == color:
-            LEFT_MOTOR.set_power(-SLOW_POWER)
-            RIGHT_MOTOR.set_power(SLOW_POWER)
+            LEFT_MOTOR.set_power(SLOW_POWER-10)
+            RIGHT_MOTOR.set_power(FAST_POWER)
         elif right_color == color:
-            LEFT_MOTOR.set_power(SLOW_POWER)
-            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            LEFT_MOTOR.set_power(FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER-10)
         else:
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
-    time.sleep(0.5)
+    time.sleep(0.4)
     stop_both()
     print("arrived")
 
 
 def wait_for_motors():
-    while LEFT_MOTOR.get_dps() or RIGHT_MOTOR.get_dps():
+    while LEFT_MOTOR.get_dps() and RIGHT_MOTOR.get_dps():
         time.sleep(0.1)
 
 
@@ -103,10 +108,21 @@ def main():
         follow_line("RED")
         right_rotation(90)
         follow_line("BLUE")
+        follow_line("BLUE")
         left_rotation(90)
+        follow_line("RED")
+        left_rotation(90)
+        follow_line("BLUE")
+        left_rotation(90)
+        follow_line("RED")
+        follow_line("RED")
+        right_rotation(90)
+        follow_line("BLUE")
+        
 
-    except:
-        pass
+
+    except Exception as e:
+        print(e)
     finally:
         BP.reset_all()
         exit()
