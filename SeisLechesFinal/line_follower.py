@@ -34,7 +34,7 @@ def backup():
     stop_both()
 
 
-def left_rotation(angle: int):
+def left_rot(angle: int):
     print("rotating left")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
@@ -42,12 +42,12 @@ def left_rotation(angle: int):
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(20)
     while RIGHT_MOTOR.get_position() < start + (angle-5)*ORIENTTODEG:
-        print((start, LEFT_MOTOR.get_position()))
+        pass
     stop_both()
 
 
 
-def right_rotation(angle: int):
+def right_rot(angle: int):
     print("rotating right")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
@@ -55,7 +55,7 @@ def right_rotation(angle: int):
     LEFT_MOTOR.set_power(20)
     RIGHT_MOTOR.set_power(-20)
     while LEFT_MOTOR.get_position() < start + (angle-5)*ORIENTTODEG:
-        print((start, LEFT_MOTOR.get_position()))
+        pass
     stop_both()
 
 
@@ -77,11 +77,11 @@ def follow_line(color):
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
         if left_color == color:
-            LEFT_MOTOR.set_power(SLOW_POWER-10)
+            LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(FAST_POWER)
         elif right_color == color:
             LEFT_MOTOR.set_power(FAST_POWER)
-            RIGHT_MOTOR.set_power(SLOW_POWER-10)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
         else:
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)

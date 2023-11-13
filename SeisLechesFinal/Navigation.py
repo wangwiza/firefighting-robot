@@ -1,4 +1,6 @@
 from utils.brick import BP, Motor
+from utils.pathfinding import pathfind
+from line_follower import *
 import time
 
 FORWARD_SPEED = 0
@@ -42,57 +44,63 @@ def right_rotation(angle: int):
         pass
 
 
-def coordinateConversion():
-    movements = [(0, 1), (1, 0), (0, 1), (0, -1), (1, 0)]
+def coordinateConversion(movements):
     directions = ["up", "down", "left", "right"]
     current_dir = directions.index("up")
     for movement in movements:
         if movement == (0, 1):
+            print("0,1")
             if current_dir == directions.index("up"):
-                right_rotation(90)
+                right_rot(90)
             elif current_dir == directions.index("down"):
                 left_rotation(90)
             elif current_dir == directions.index("left"):
-                right_rotation(90)
-                right_rotation(90)
+                right_rot(90)
+                right_rot(90)
             current_dir = directions.index("right")
-            forward(UNIT_DIST)
+            follow_line("BLUE")
         elif movement == (1, 0):
+            print("1,0")
             if current_dir == directions.index("down"):
-                left_rotation(90)
-                left_rotation(90)
+                left_rot(90)
+                left_rot(90)
             elif current_dir == directions.index("left"):
-                right_rotation(90)
+                right_rot(90)
             elif current_dir == directions.index("right"):
-                left_rotation(90)
+                left_rot(90)
             current_dir = directions.index("up")
-            forward(UNIT_DIST)
+            follow_line("RED")
         elif movement == (0, -1):
+            print("0,-1")
             if current_dir == directions.index("up"):
-                left_rotation(90)
+                left_rot(90)
             elif current_dir == directions.index("down"):
-                right_rotation(90)
+                right_rot(90)
             elif current_dir == directions.index("right"):
-                right_rotation(90)
-                right_rotation(90)
+                right_rot(90)
+                right_rot(90)
             current_dir = directions.index("left")
-            forward(UNIT_DIST)
+            follow_line("BLUE")
         elif movement == (-1, 0):
+            print("-1,0")
             if current_dir == directions.index("up"):
-                left_rotation(90)
-                left_rotation(90)
+                left_rot(90)
+                left_rot(90)
             elif current_dir == directions.index("left"):
-                left_rotation(90)
+                left_rot(90)
             elif current_dir == directions.index("right"):
-                right_rotation(90)
+                right_rot(90)
             current_dir = directions.index("down")
-            forward(UNIT_DIST)
+            follow_line("RED")
+        elif movement == (0,0):
+            print("deliver fire")
         else:
             return current_dir
 
 def main():
     try:
-        coordinateConversion()
+        movements = pathfind()
+        coordinateConversion(movements)
 
     except KeyboardInterrupt:
         BP.reset_all()
