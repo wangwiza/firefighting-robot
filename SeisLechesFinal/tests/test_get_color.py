@@ -6,11 +6,10 @@ It must be run on the robot.
 """
 
 # Add your imports here, if any
-from utils.brick import EV3ColorSensor, wait_ready_sensors, TouchSensor, reset_brick
+from utils.brick import EV3ColorSensor, TouchSensor, wait_ready_sensors, TouchSensor, reset_brick
 from time import sleep
 
 DELAY_TIME = 0.05
-
 
 
 CS_SENSOR = EV3ColorSensor(1)
