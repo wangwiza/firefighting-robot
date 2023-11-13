@@ -30,7 +30,7 @@ def stop_both():
 def backup():
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(-20)
-    time.sleep(0.3)
+    time.sleep(1) 
     stop_both()
 
 
@@ -41,10 +41,9 @@ def left_rot(angle: int):
     start = RIGHT_MOTOR.get_position()
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(20)
-    while RIGHT_MOTOR.get_position() < start + (angle-5)*ORIENTTODEG:
-        pass
+    while RIGHT_MOTOR.get_position() < start + (angle - 5) * ORIENTTODEG:
+        time.sleep(0.02)
     stop_both()
-
 
 
 def right_rot(angle: int):
@@ -54,11 +53,9 @@ def right_rot(angle: int):
     start = LEFT_MOTOR.get_position()
     LEFT_MOTOR.set_power(20)
     RIGHT_MOTOR.set_power(-20)
-    while LEFT_MOTOR.get_position() < start + (angle-5)*ORIENTTODEG:
-        pass
+    while LEFT_MOTOR.get_position() < start + (angle - 5) * ORIENTTODEG:
+        time.sleep(0.02)
     stop_both()
-
-
 
 
 def follow_line(color):
@@ -91,6 +88,35 @@ def follow_line(color):
     print("arrived")
 
 
+def follow_line_until_fire(color):
+    print("exiting building...")
+    left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    while left_color == "GREEN" or right_color == "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        LEFT_MOTOR.set_power(SLOW_POWER)
+        RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    stop_both()
+    print("following road")
+    while not (left_color == "GREEN" or right_color == "GREEN"):
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == color:
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(FAST_POWER)
+        elif right_color == color:
+            LEFT_MOTOR.set_power(FAST_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+        else:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    stop_both()
+    print("ready to drop the bomb")
+
+
 def wait_for_motors():
     while LEFT_MOTOR.get_dps() and RIGHT_MOTOR.get_dps():
         time.sleep(0.1)
@@ -118,8 +144,6 @@ def main():
         follow_line("RED")
         right_rotation(90)
         follow_line("BLUE")
-        
-
 
     except Exception as e:
         print(e)
