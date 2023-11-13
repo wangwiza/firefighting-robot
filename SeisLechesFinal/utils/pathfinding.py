@@ -112,7 +112,7 @@ def get_fires():
         "E.g. 1,2,B,2,2,A,3,0,E\nEnter the three fire coordinates and types: "
     ).split(',')
     result = [
-        (int(coords[i]), int(coords[i + 1]), coords[i + 2])
+        (int(coords[i+1]), int(coords[i]), coords[i + 2])
         for i in range(0, len(coords), 3)
     ]
     return result
@@ -162,4 +162,4 @@ def pathfind():
 
 
 if __name__ == "__main__":
-    main()
+    pathfind()
