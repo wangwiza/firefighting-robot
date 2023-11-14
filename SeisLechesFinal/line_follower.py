@@ -2,15 +2,14 @@ from utils.brick import BP, wait_ready_sensors, EV3ColorSensor, Motor
 from utils.reset_brick import bp_reset_brick
 import color_detection as colo
 import time
-from Navigation import left_rotation, right_rotation, forward
 
 RIGHT_MOTOR = Motor("A")
 LEFT_MOTOR = Motor("D")
 RIGHT_CS = EV3ColorSensor(1)
 LEFT_CS = EV3ColorSensor(4)
 
-FAST_POWER = 30
-SLOW_POWER = 20
+FAST_POWER = 40
+SLOW_POWER = 30
 SAMPLE_DELAY = 0.02
 
 POWER_LIMIT = 30
@@ -30,36 +29,36 @@ def stop_both():
 def backup():
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(-20)
-    time.sleep(1) 
+    time.sleep(2.5) 
     stop_both()
 
 
 def left_rot(angle: int):
-    print("rotating left")
+    #print("rotating left")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
     start = RIGHT_MOTOR.get_position()
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(20)
-    while RIGHT_MOTOR.get_position() < start + (angle - 5) * ORIENTTODEG:
+    while RIGHT_MOTOR.get_position() < start + (angle - 8) * ORIENTTODEG:
         time.sleep(0.02)
     stop_both()
 
 
 def right_rot(angle: int):
-    print("rotating right")
+    #print("rotating right")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
     start = LEFT_MOTOR.get_position()
     LEFT_MOTOR.set_power(20)
     RIGHT_MOTOR.set_power(-20)
-    while LEFT_MOTOR.get_position() < start + (angle - 5) * ORIENTTODEG:
+    while LEFT_MOTOR.get_position() < start + (angle - 8) * ORIENTTODEG:
         time.sleep(0.02)
     stop_both()
 
 
 def follow_line(color):
-    print("exiting building...")
+    #print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -69,7 +68,7 @@ def follow_line(color):
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    print("following road")
+    #print("following road")
     while not (left_color == "GREEN" or right_color == "GREEN"):
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -89,7 +88,7 @@ def follow_line(color):
 
 
 def follow_line_until_fire(color):
-    print("exiting building...")
+    #print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -99,7 +98,7 @@ def follow_line_until_fire(color):
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    print("following road")
+    #print("following road")
     while not (left_color == "GREEN" or right_color == "GREEN"):
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)

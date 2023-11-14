@@ -155,10 +155,11 @@ def translate_path_to_movements(path):
 
 def pathfind():
     fires = get_fires()
+    print(fires)
     maze = generate_maze_with_fires(fires)
     shortest_path = generate_shortest_extinguishing_path(maze, fires)
     movements = translate_path_to_movements(shortest_path)
-    return movements
+    return [movements, fires]
 
 
 if __name__ == "__main__":
