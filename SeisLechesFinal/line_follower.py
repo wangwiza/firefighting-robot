@@ -29,12 +29,12 @@ def stop_both():
 def backup():
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(-20)
-    time.sleep(2.5) 
+    time.sleep(2.5)
     stop_both()
 
 
 def left_rot(angle: int):
-    #print("rotating left")
+    # print("rotating left")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
     start = RIGHT_MOTOR.get_position()
@@ -46,7 +46,7 @@ def left_rot(angle: int):
 
 
 def right_rot(angle: int):
-    #print("rotating right")
+    # print("rotating right")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
     start = LEFT_MOTOR.get_position()
@@ -58,7 +58,7 @@ def right_rot(angle: int):
 
 
 def follow_line(color):
-    #print("exiting building...")
+    # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -68,27 +68,29 @@ def follow_line(color):
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    #print("following road")
-    while not (left_color == "GREEN" or right_color == "GREEN"):
+    # print("following road")
+    while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        if left_color == color:
+        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
             LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(FAST_POWER)
-        elif right_color == color:
+        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
             LEFT_MOTOR.set_power(FAST_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
         else:
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
+    LEFT_MOTOR.set_power(SLOW_POWER)
+    RIGHT_MOTOR.set_power(SLOW_POWER)
     time.sleep(0.4)
     stop_both()
     print("arrived")
 
 
 def follow_line_until_fire(color):
-    #print("exiting building...")
+    # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -98,14 +100,14 @@ def follow_line_until_fire(color):
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    #print("following road")
-    while not (left_color == "GREEN" or right_color == "GREEN"):
+    # print("following road")
+    while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        if left_color == color:
+        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
             LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(FAST_POWER)
-        elif right_color == color:
+        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
             LEFT_MOTOR.set_power(FAST_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
         else:
@@ -125,23 +127,18 @@ def main():
     wait_ready_sensors()
     print("in main")
     try:
-        # while True:
-        #     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-        #     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        #     print((left_color, right_color))
-        #     time.sleep(SAMPLE_DELAY)
         follow_line("RED")
-        right_rotation(90)
+        right_rot(90)
         follow_line("BLUE")
         follow_line("BLUE")
-        left_rotation(90)
+        left_rot(90)
         follow_line("RED")
-        left_rotation(90)
+        left_rot(90)
         follow_line("BLUE")
-        left_rotation(90)
+        left_rot(90)
         follow_line("RED")
         follow_line("RED")
-        right_rotation(90)
+        right_rot(90)
         follow_line("BLUE")
 
     except Exception as e:
