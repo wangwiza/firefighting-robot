@@ -18,6 +18,8 @@ def get_distance(rgb: list, cluster: tuple) -> float:
 
 
 def identify_color(rgb: list, color_dict: dict) -> str:
+    if None in rgb:
+        return 'WOOD'
     result = min(color_dict.items(), key=lambda c: get_distance(rgb, c[1]))[0]
     if (result == 'GREEN' or result == 'BLUE') and rgb[0] >= 50:
         result = 'WOOD'
