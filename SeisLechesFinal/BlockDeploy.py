@@ -1,7 +1,7 @@
 from utils.brick import BP, Motor
 import time
 import math
-from line_follower import follow_line_until_fire, follow_line, right_rot, backup, left_rot, demi_tour
+from line_follower import follow_line_until_fire, follow_line, right_rot, backup, left_rot, follow_line_backwards, demi_tour
 
 PUSH_MOTOR = Motor("B")
 PUSH_MOTOR.set_limits(22)
@@ -47,6 +47,9 @@ def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
     backup()
     #right_rot(180)
     demi_tour(color_to_follow)
+    #backup()
+    #follow_line_backwards(color_to_follow)
+    #right_rot(180)
     follow_line(color_to_follow)
 
 

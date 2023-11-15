@@ -8,8 +8,8 @@ LEFT_MOTOR = Motor("D")
 RIGHT_CS = EV3ColorSensor(1)
 LEFT_CS = EV3ColorSensor(4)
 
-FAST_POWER = 40
-SLOW_POWER = 30
+FAST_POWER = 30
+SLOW_POWER = 20
 SAMPLE_DELAY = 0.02
 
 POWER_LIMIT = 30
@@ -73,7 +73,6 @@ def demi_tour(color_to_follow: str):
 
 #this is the main function that allows for the robot to follow a line of a given {color}
 def follow_line(color):
-    # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -83,7 +82,6 @@ def follow_line(color):
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    # print("following road")
     while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -102,8 +100,47 @@ def follow_line(color):
     time.sleep(0.4)
     stop_both()
     print("arrived")
+#this function follows line backwards
+def follow_line_backwards(color):
+    # print("exiting building...")
+    left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    while left_color == "GREEN" or right_color == "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        LEFT_MOTOR.set_power(-SLOW_POWER)
+        RIGHT_MOTOR.set_power(-SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    stop_both()
+    # print("following road")
+    while left_color != "GREEN" or right_color != "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-FAST_POWER)
+            time.sleep(0.05)
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.1)
+        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
+            LEFT_MOTOR.set_power(-FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+            time.sleep(0.05)
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.1)
+        else:
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    LEFT_MOTOR.set_power(-SLOW_POWER)
+    RIGHT_MOTOR.set_power(-SLOW_POWER)
+    time.sleep(0.2)
+    stop_both()
+    print("arrived")
 
-# this function is similar to the one before except that it stops as soon as it sees the fire building
+
 def follow_line_until_fire(color):
     # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
@@ -142,19 +179,13 @@ def main():
     wait_ready_sensors()
     print("in main")
     try:
-        follow_line("RED")
-        right_rot(90)
-        follow_line("BLUE")
-        follow_line("BLUE")
-        left_rot(90)
-        follow_line("RED")
-        left_rot(90)
-        follow_line("BLUE")
+        follow_line_backwards("BLUE")
+        follow_line_backwards("BLUE")
+        follow_line_backwards("BLUE")
         left_rot(90)
         follow_line("RED")
         follow_line("RED")
-        right_rot(90)
-        follow_line("BLUE")
+        follow_line("RED")
 
     except Exception as e:
         print(e)
