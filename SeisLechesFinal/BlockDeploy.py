@@ -59,45 +59,59 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
             print(current_dir)
             if current_dir == "right":
                 if movement == [0,1]:
-                    relative_fire_position = "infront"
+                    relative_fire_position = "infront" #BLUE
+                    color_to_follow = "BLUE"
                 if movement == [1,0]:
-                    relative_fire_position = "onleft"
+                    relative_fire_position = "onleft" #RED
+                    color_to_follow = "RED"
                 if movement == [-1,0]:
-                    relative_fire_position = "onright"
+                    relative_fire_position = "onright" #RED
+                    color_to_follow = "RED"
             if current_dir == "left":
                 if movement == [0,-1]:
-                    relative_fire_position = "infront"
+                    relative_fire_position = "infront" #BLUE
+                    color_to_follow = "BLUE"
                 if movement == [-1,0]:
-                    relative_fire_position = "onleft"
+                    relative_fire_position = "onleft" #RED
+                    color_to_follow = "RED"
                 if movement == [1,0]:
-                    relative_fire_position = "onright"
+                    relative_fire_position = "onright" #RED
+                    color_to_follow = "RED"
             if current_dir == "up":
                 if movement == [1,0]:
-                    relative_fire_position = "infront"
+                    relative_fire_position = "infront" #RED
+                    color_to_follow = "RED"
                 if movement == [0,-1]:
-                    relative_fire_position = "onleft"
+                    relative_fire_position = "onleft" #BLUE
+                    color_to_follow = "BLUE"
                 if movement == [0,1]:
-                    relative_fire_position = "onright"
+                    relative_fire_position = "onright" #BLUE
+                    color_to_follow = "BLUE"
             if current_dir == "down":
                 if movement == [-1,0]:
-                    relative_fire_position = "infront"
+                    relative_fire_position = "infront" #RED
+                    color_to_follow = "RED"
                 if movement == [0,1]:
-                    relative_fire_position = "onleft"
+                    relative_fire_position = "onleft" #BLUE
+                    color_to_follow = "BLUE"
                 if movement == [0,-1]:
-                    relative_fire_position = "onright"
+                    relative_fire_position = "onright" #BLUE
+                    color_to_follow = "BLUE"
             print(relative_fire_position)
 
             if relative_fire_position == "infront":
-                print("fire in front of blue path")
-                fire_manoeuvre("BLUE", fire[2])
+                print("fire in front, following " + color_to_follow + "line")
+                fire_manoeuvre(color_to_follow, fire[2])
                 right_rot(180) # face the same direction as the one coming in
             if relative_fire_position == "onleft":
+                print("fire on the left, following " + color_to_follow + "line")
                 left_rot(90)
-                fire_manoeuvre("RED", fire[2])
-                left_rot(90)
+                fire_manoeuvre(color_to_follow, fire[2])
+                left_rot(90) # face the same direction as the one coming in
             if relative_fire_position == "onright":
-                right_rot(90) # face the same direction as the one coming in
-                fire_manoeuvre("RED", fire[2])
+                print("fire on the right, following " + color_to_follow + "line")
+                right_rot(90)
+                fire_manoeuvre(color_to_follow, fire[2])
                 right_rot(90) # face the same direction as the one coming in
             fire_list.remove(fire)
             break
