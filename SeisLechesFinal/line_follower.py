@@ -45,6 +45,7 @@ def left_rot(angle: int):
         time.sleep(0.02)
     stop_both()
 
+#this function makes a left rotation with the gyro sensor (the last part of the turn is slowed down to make sure the robot does not overshoot)
 def left_rotation_with_gyro(angle: int):
         original_angle = GYRO_SENSOR.get_abs_measure()
         LEFT_MOTOR.set_power(-SLOW_POWER)
@@ -70,7 +71,7 @@ def left_rotation_with_gyro(angle: int):
         stop_both()
 
 
-# this function makes the robot turn right for a {angle} degrees
+#this function makes a right rotation with the gyro sensor (the last part of the turn is slowed down to make sure the robot does not overshoot)
 def right_rotation_with_gyro(angle: int):
         original_angle = GYRO_SENSOR.get_abs_measure()
         LEFT_MOTOR.set_power(SLOW_POWER)
@@ -177,7 +178,7 @@ def follow_line_backwards(color):
     stop_both()
     print("arrived")
 
-
+#follows line until the robot reaches the fire location. This function is called when we are a distance of 1 away from the fire
 def follow_line_until_fire(color):
     # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)

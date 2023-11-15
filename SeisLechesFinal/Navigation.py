@@ -21,7 +21,7 @@ GYRO_SENSOR.set_mode("ABS")
 LEFT_MOTOR.set_limits(75)
 RIGHT_MOTOR.set_limits(75)
 
-
+#function makes robot move forward a certain distance
 def forward(dist: int):
     time.sleep(2)
     LEFT_MOTOR.set_position_relative(dist * DISTTODEG)
@@ -30,13 +30,15 @@ def forward(dist: int):
 
 
 
-
+#function performes movements recieved by the pathfinding algorithm, takes movements and fire locations as input
+#this function also takes into account the direction the robot is facing and adjusts it with each rotation
 def coordinateConversion(movements, fires):
     directions = ["up", "down", "left", "right"]
     current_dir = directions.index("up")
     x = 0
     y = 0
     current_coor = (y,x)
+    #loops through each movement and performs the necessary action
     for movement in movements:
         if movement == (0, 1):
             #print("0,1")
