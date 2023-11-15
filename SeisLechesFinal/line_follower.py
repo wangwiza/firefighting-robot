@@ -1,4 +1,4 @@
-from utils.brick import BP, wait_ready_sensors, EV3ColorSensor, Motor
+from utils.brick import BP, wait_ready_sensors, EV3ColorSensor, Motor, EV3GyroSensor
 from utils.reset_brick import bp_reset_brick
 import color_detection as colo
 import time
@@ -7,9 +7,10 @@ RIGHT_MOTOR = Motor("A")
 LEFT_MOTOR = Motor("D")
 RIGHT_CS = EV3ColorSensor(1)
 LEFT_CS = EV3ColorSensor(4)
+GYRO_SENSOR = EV3GyroSensor(3)
 
-FAST_POWER = 30
-SLOW_POWER = 20
+FAST_POWER = 40
+SLOW_POWER = 30
 SAMPLE_DELAY = 0.02
 
 POWER_LIMIT = 30
@@ -29,7 +30,7 @@ def stop_both():
 def backup():
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(-20)
-    time.sleep(2.5)
+    time.sleep(1.5)
     stop_both()
 
 # this function makes the robot turn left for a {angle} degrees
@@ -40,21 +41,57 @@ def left_rot(angle: int):
     start = RIGHT_MOTOR.get_position()
     LEFT_MOTOR.set_power(-20)
     RIGHT_MOTOR.set_power(20)
-    while RIGHT_MOTOR.get_position() < start + (angle - 8) * ORIENTTODEG:
+    while RIGHT_MOTOR.get_position() < start + (angle - 1) * ORIENTTODEG:
         time.sleep(0.02)
     stop_both()
 
+def left_rotation_with_gyro(angle: int):
+        original_angle = GYRO_SENSOR.get_abs_measure()
+        LEFT_MOTOR.set_power(-SLOW_POWER)
+        RIGHT_MOTOR.set_power(SLOW_POWER)
+        while True:
+            deg = GYRO_SENSOR.get_abs_measure()
+            if deg is None:
+                continue
+            if deg <= original_angle-angle+30:
+                break
+            print((GYRO_SENSOR.get_abs_measure(), angle))
+            time.sleep(0.02)
+        LEFT_MOTOR.set_power(-10)
+        RIGHT_MOTOR.set_power(10)
+        while True:
+            deg = GYRO_SENSOR.get_abs_measure()
+            if deg is None:
+                continue
+            if deg <= original_angle-angle:
+                break
+            print((GYRO_SENSOR.get_abs_measure(), angle))
+            time.sleep(0.02)
+        stop_both()
+
+
 # this function makes the robot turn right for a {angle} degrees
-def right_rot(angle: int):
-    # print("rotating right")
-    LEFT_MOTOR.reset_encoder()
-    RIGHT_MOTOR.reset_encoder()
-    start = LEFT_MOTOR.get_position()
-    LEFT_MOTOR.set_power(20)
-    RIGHT_MOTOR.set_power(-20)
-    while LEFT_MOTOR.get_position() < start + (angle - 8) * ORIENTTODEG:
-        time.sleep(0.02)
-    stop_both()
+def right_rotation_with_gyro(angle: int):
+        original_angle = GYRO_SENSOR.get_abs_measure()
+        LEFT_MOTOR.set_power(SLOW_POWER)
+        RIGHT_MOTOR.set_power(-SLOW_POWER)
+        while True:
+            deg = GYRO_SENSOR.get_abs_measure()
+            if deg is None:
+                continue
+            if deg >= original_angle + angle-30:
+                break
+            time.sleep(0.02)
+        LEFT_MOTOR.set_power(10)
+        RIGHT_MOTOR.set_power(-10)
+        while True:
+            deg = GYRO_SENSOR.get_abs_measure()
+            if deg is None:
+                continue
+            if deg >= original_angle + angle:
+                break
+            time.sleep(0.02)
+        stop_both()
 
 # this function does a 180, and is used after deploying the robot to come back
 def demi_tour(color_to_follow: str):
@@ -179,13 +216,7 @@ def main():
     wait_ready_sensors()
     print("in main")
     try:
-        follow_line_backwards("BLUE")
-        follow_line_backwards("BLUE")
-        follow_line_backwards("BLUE")
-        left_rot(90)
-        follow_line("RED")
-        follow_line("RED")
-        follow_line("RED")
+        right_rotation_with_gyro(180)
 
     except Exception as e:
         print(e)
@@ -196,3 +227,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    BP.reset_all()
