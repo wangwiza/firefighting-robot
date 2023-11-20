@@ -148,7 +148,7 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
                 #right_rotation_with_gyro(90)# face the same direction as the one coming in
             
             fire_list.remove(fire)
-            break
+            return endDirection
 
 
 
