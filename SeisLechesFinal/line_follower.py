@@ -2,6 +2,8 @@ from utils.brick import BP, wait_ready_sensors, EV3ColorSensor, Motor, EV3GyroSe
 from utils.reset_brick import bp_reset_brick
 import color_detection as colo
 import time
+import csv
+import json
 
 RIGHT_MOTOR = Motor("A")
 LEFT_MOTOR = Motor("D")
@@ -31,14 +33,13 @@ def stop_both():
 # this function is used to go reverse for a little bit after deploying a suppressant
 def backup():
     LEFT_MOTOR.set_power(-20)
-    RIGHT_MOTOR.set_power(-20)
-    time.sleep(1.5)
+    RIGHT_MOTOR.set_power(-18)
+    time.sleep(1.8)
     stop_both()
 
 
 # this function makes the robot turn left for a {angle} degrees
 def left_rot(angle: int):
-    # print("rotating left")
     LEFT_MOTOR.reset_encoder()
     RIGHT_MOTOR.reset_encoder()
     start = RIGHT_MOTOR.get_position()
@@ -65,32 +66,34 @@ def left_rotation_with_gyro(angle: int):
         original_angle = GYRO_SENSOR.get_abs_measure()
         LEFT_MOTOR.set_power(-SLOW_POWER)
         RIGHT_MOTOR.set_power(SLOW_POWER)
+        angles = []
         while True:
             deg = GYRO_SENSOR.get_abs_measure()
+            angles.append(deg)
             if deg is None:
                 continue
             if deg <= original_angle-angle+30:
                 break
-            print((GYRO_SENSOR.get_abs_measure(), angle))
             time.sleep(0.02)
         LEFT_MOTOR.set_power(-10)
         RIGHT_MOTOR.set_power(10)
         while True:
             deg = GYRO_SENSOR.get_abs_measure()
+            angles.append(deg)
             if deg is None:
                 continue
             if deg <= original_angle-angle:
                 break
-            print((GYRO_SENSOR.get_abs_measure(), angle))
             time.sleep(0.02)
         stop_both()
+        return angles
 
 
-#this function makes a right rotation with the gyro sensor (the last part of the turn is slowed down to make sure the robot does not overshoot)
+# this function makes the robot turn right for a {angle} degrees
 def right_rotation_with_gyro(angle: int):
         original_angle = GYRO_SENSOR.get_abs_measure()
         LEFT_MOTOR.set_power(SLOW_POWER)
-        RIGHT_MOTOR.set_power(-SLOW_POWER)
+        RIGHT_MOTOR.set_power(-(SLOW_POWER-2))
         while True:
             deg = GYRO_SENSOR.get_abs_measure()
             if deg is None:
@@ -128,6 +131,7 @@ def demi_tour(color_to_follow: str):
 
 # this is the main function that allows for the robot to follow a line of a given {color}
 def follow_line(color):
+    initial_angle = GYRO_SENSOR.get_abs_measure()
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -150,16 +154,23 @@ def follow_line(color):
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
+    end_angle = GYRO_SENSOR.get_abs_measure()
+    
+    if (end_angle < (initial_angle - 10)):
+        rot = initial_angle - end_angle
+        right_rotation_with_gyro(rot)
+        
+    if (end_angle > (initial_angle + 10)):
+        rot = end_angle - initial_angle
+        left_rotation_with_gyro(rot)
+    
+    
     LEFT_MOTOR.set_power(SLOW_POWER)
     RIGHT_MOTOR.set_power(SLOW_POWER)
     time.sleep(0.4)
     stop_both()
-    print("arrived")
-
-
-# this function follows line backwards
+#this function follows line backwards
 def follow_line_backwards(color):
-    # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -169,7 +180,6 @@ def follow_line_backwards(color):
         RIGHT_MOTOR.set_power(-SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    # print("following road")
     while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -195,11 +205,9 @@ def follow_line_backwards(color):
     RIGHT_MOTOR.set_power(-SLOW_POWER)
     time.sleep(0.2)
     stop_both()
-    print("arrived")
 
-#follows line until the robot reaches the fire location. This function is called when we are a distance of 1 away from the fire
+
 def follow_line_until_fire(color):
-    # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -209,7 +217,6 @@ def follow_line_until_fire(color):
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    # print("following road")
     while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -224,8 +231,6 @@ def follow_line_until_fire(color):
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
-    print("ready to drop the bomb")
-
 
 # this function waits until the motors are done moving before executing a function that uses them
 def wait_for_motors():
@@ -236,10 +241,12 @@ def wait_for_motors():
 # this function is here for testing purposes
 def main():
     wait_ready_sensors()
-    print("in main")
     try:
-        right_rotation_with_gyro(180)
-
+        backup()
+        #right_rotation_with_gyro(180)
+        #angles = left_rotation_with_gyro(720)
+        #with open('720_out.json','w') as json_file:
+            #json.dump(angles,json_file)
     except Exception as e:
         print(e)
     finally:
