@@ -1,16 +1,8 @@
 from utils.brick import BP, Motor
 import time
 import math
+from line_follower import *
 from pygame import mixer
-from line_follower import (
-    follow_line_until_fire,
-    follow_line,
-    right_rot,
-    backup,
-    left_rot,
-    follow_line_backwards,
-    demi_tour,
-)
 
 PUSH_MOTOR = Motor("B")
 PUSH_MOTOR.set_limits(22)
@@ -61,11 +53,11 @@ def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
     kick_block(fire_type)
     mixer.Channel(1).play(pygame.mixer.Sound("/SeisLechesFinal/music/metal_pipe.ogg"))
     backup()
-    # right_rot(180)
-    demi_tour(color_to_follow)
-    # backup()
-    # follow_line_backwards(color_to_follow)
-    # right_rot(180)
+    right_rotation_with_gyro(180)
+    #demi_tour(color_to_follow)
+    #backup()
+    #follow_line_backwards(color_to_follow)
+    #right_rot(180)
     follow_line(color_to_follow)
 
 
@@ -133,30 +125,32 @@ def go_to_fire(
             if relative_fire_position == "infront":
                 print("fire in front, following " + color_to_follow + "line")
                 fire_manoeuvre(color_to_follow, fire[2])
-                right_rot(180)  # face the same direction as the one coming in
+                right_rotation_with_gyro(180) # face the same direction as the one coming in
+
             if relative_fire_position == "onleft":
                 print("fire on the left, following " + color_to_follow + "line")
-                left_rot(90)
+                left_rotation_with_gyro(90)
                 fire_manoeuvre(color_to_follow, fire[2])
-                left_rot(90)  # face the same direction as the one coming in
+                left_rotation_with_gyro(90) # face the same direction as the one coming in
+
             if relative_fire_position == "onright":
                 print("fire on the right, following " + color_to_follow + "line")
-                right_rot(90)
+                right_rotation_with_gyro(90)
                 fire_manoeuvre(color_to_follow, fire[2])
-                right_rot(90)  # face the same direction as the one coming in
+                right_rotation_with_gyro(90) # face the same direction as the one coming in
+
             fire_list.remove(fire)
             break
 
+#def main():
+    #try:
+        #fire_manoeuvre("RED", "D")
+        #go_to_fire((1,1),"left",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
+        #backup()
+       
 
-# def main():
-# try:
-# fire_manoeuvre("RED", "D")
-# go_to_fire((1,1),"left",[(0,3,'B'),(2,1,'A'),(2,2,'C')])
-# backup()
-
-
-# except KeyboardInterrupt:
-# BP.reset_all()
+    #except KeyboardInterrupt:
+     #   BP.reset_all()
 
 
 # if __name__ == "__main__":

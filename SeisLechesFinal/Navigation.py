@@ -1,4 +1,4 @@
-from utils.brick import BP, Motor
+from utils.brick import BP, Motor, EV3GyroSensor
 from utils.pathfinding import pathfind, get_fires
 from line_follower import *
 from BlockDeploy import *
@@ -17,53 +17,42 @@ ORIENTTODEG = RB / RW
 UNIT_DIST = 33
 # angle = 90
 speed = 50  # deg/sec
-
+GYRO_SENSOR = EV3GyroSensor(3)
+GYRO_SENSOR.set_mode("ABS")
 LEFT_MOTOR.set_limits(75)
 RIGHT_MOTOR.set_limits(75)
 
-
+#function makes robot move forward a certain distance
 def forward(dist: int):
     time.sleep(2)
     LEFT_MOTOR.set_position_relative(dist * DISTTODEG)
     RIGHT_MOTOR.set_position_relative(dist * DISTTODEG)
 
 
-def left_rotation(angle: int):
-    try:
-        time.sleep(2)
-        LEFT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
-        RIGHT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
-    except IOError as error:
-        pass
 
 
-def right_rotation(angle: int):
-    try:
-        time.sleep(2)
-        LEFT_MOTOR.set_position_relative(int(-angle * ORIENTTODEG))
-        RIGHT_MOTOR.set_position_relative(int(angle * ORIENTTODEG))
-    except IOError as error:
-        pass
-
-
+#function performes movements recieved by the pathfinding algorithm, takes movements and fire locations as input
+#this function also takes into account the direction the robot is facing and adjusts it with each rotation
 def coordinateConversion(movements, fires):
     directions = ["up", "down", "left", "right"]
     current_dir = directions.index("up")
     x = 0
     y = 0
-    current_coor = (y, x)
+    current_coor = (y,x)
+    #loops through each movement and performs the necessary action
+
     for movement in movements:
         if movement == (0, 1):
             # print("0,1")
             x = x + 1
             current_coor = (y, x)
             if current_dir == directions.index("up"):
-                right_rot(90)
+                right_rotation_with_gyro(90)
             elif current_dir == directions.index("down"):
-                left_rotation(90)
+                left_rotation_with_gyro(90)
             elif current_dir == directions.index("left"):
-                right_rot(90)
-                right_rot(90)
+                right_rotation_with_gyro(90)
+                right_rotation_with_gyro(90)
             current_dir = directions.index("right")
             follow_line("BLUE")
         elif movement == (1, 0):
@@ -71,12 +60,12 @@ def coordinateConversion(movements, fires):
             current_coor = (y, x)
             # print("1,0")
             if current_dir == directions.index("down"):
-                left_rot(90)
-                left_rot(90)
+                left_rotation_with_gyro(90)
+                left_rotation_with_gyro(90)
             elif current_dir == directions.index("left"):
-                right_rot(90)
+                right_rotation_with_gyro(90)
             elif current_dir == directions.index("right"):
-                left_rot(90)
+                left_rotation_with_gyro(90)
             current_dir = directions.index("up")
             follow_line("RED")
         elif movement == (0, -1):
@@ -84,12 +73,12 @@ def coordinateConversion(movements, fires):
             current_coor = (y, x)
             # print("0,-1")
             if current_dir == directions.index("up"):
-                left_rot(90)
+                left_rotation_with_gyro(90)
             elif current_dir == directions.index("down"):
-                right_rot(90)
+                right_rotation_with_gyro(90)
             elif current_dir == directions.index("right"):
-                right_rot(90)
-                right_rot(90)
+                right_rotation_with_gyro(90)
+                right_rotation_with_gyro(90)
             current_dir = directions.index("left")
             follow_line("BLUE")
         elif movement == (-1, 0):
@@ -97,12 +86,12 @@ def coordinateConversion(movements, fires):
             current_coor = (y, x)
             # print("-1,0")
             if current_dir == directions.index("up"):
-                left_rot(90)
-                left_rot(90)
+                left_rotation_with_gyro(90)
+                left_rotation_with_gyro(90)
             elif current_dir == directions.index("left"):
-                left_rot(90)
+                left_rotation_with_gyro(90)
             elif current_dir == directions.index("right"):
-                right_rot(90)
+                right_rotation_with_gyro(90)
             current_dir = directions.index("down")
             follow_line("RED")
         elif movement == (0, 0):
@@ -117,11 +106,15 @@ def main():
         mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
         payload = pathfind()
         coordinateConversion(payload[0], payload[1])
-
+        #left_rotation_with_gyro(90)
+        #LEFT_MOTOR.set_position_relative(90)
+        #RIGHT_MOTOR.set_position_relative(-90)
+        #wait_ready_sensors()
+        #print(GYRO_SENSOR.get_abs_measure())
     except KeyboardInterrupt:
         BP.reset_all()
 
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
     mixer.music.stop()
+    BP.reset_all()
