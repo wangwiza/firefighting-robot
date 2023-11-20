@@ -52,6 +52,7 @@ def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
     follow_line_until_fire(color_to_follow)
     kick_block(fire_type)
     mixer.Channel(1).play(pygame.mixer.Sound("/SeisLechesFinal/music/metal_pipe.ogg"))
+    mixer.Channel(2).play(pygame.mixer.Sound("/SeisLechesFinal/music/vine_boom.ogg"))
     backup()
     right_rotation_with_gyro(180)
     #demi_tour(color_to_follow)
