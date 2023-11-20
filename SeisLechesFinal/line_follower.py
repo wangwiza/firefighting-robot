@@ -20,10 +20,12 @@ RB = (19 - 0.5) / 2
 DISTTODEG = 180 / (3.1416 * RW)
 ORIENTTODEG = RB / RW
 
+
 # this function stops both motors
 def stop_both():
     LEFT_MOTOR.set_power(0)
     RIGHT_MOTOR.set_power(0)
+
 
 # this function is used to go reverse for a little bit after deploying a suppressant
 def backup():
@@ -31,6 +33,7 @@ def backup():
     RIGHT_MOTOR.set_power(-20)
     time.sleep(2.5)
     stop_both()
+
 
 # this function makes the robot turn left for a {angle} degrees
 def left_rot(angle: int):
@@ -44,6 +47,7 @@ def left_rot(angle: int):
         time.sleep(0.02)
     stop_both()
 
+
 # this function makes the robot turn right for a {angle} degrees
 def right_rot(angle: int):
     # print("rotating right")
@@ -55,6 +59,7 @@ def right_rot(angle: int):
     while LEFT_MOTOR.get_position() < start + (angle - 8) * ORIENTTODEG:
         time.sleep(0.02)
     stop_both()
+
 
 # this function does a 180, and is used after deploying the robot to come back
 def demi_tour(color_to_follow: str):
@@ -71,7 +76,8 @@ def demi_tour(color_to_follow: str):
         time.sleep(0.02)
     stop_both()
 
-#this is the main function that allows for the robot to follow a line of a given {color}
+
+# this is the main function that allows for the robot to follow a line of a given {color}
 def follow_line(color):
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -100,7 +106,9 @@ def follow_line(color):
     time.sleep(0.4)
     stop_both()
     print("arrived")
-#this function follows line backwards
+
+
+# this function follows line backwards
 def follow_line_backwards(color):
     # print("exiting building...")
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
@@ -169,10 +177,12 @@ def follow_line_until_fire(color):
     stop_both()
     print("ready to drop the bomb")
 
+
 # this function waits until the motors are done moving before executing a function that uses them
 def wait_for_motors():
     while LEFT_MOTOR.get_dps() and RIGHT_MOTOR.get_dps():
         time.sleep(0.1)
+
 
 # this function is here for testing purposes
 def main():
