@@ -2,15 +2,16 @@ from utils.brick import BP, Motor
 import time
 import math
 from line_follower import *
-from pygame import mixer
+#from pygame import mixer
+import simpleaudio as sa
 
 PUSH_MOTOR = Motor("B")
 PUSH_MOTOR.set_limits(22)
 PLATFORM_MOTOR = Motor("C")
 PLATFORM_MOTOR.set_limits(20)
 
-color_dict = {"A": 0, "B": 60, "C": 120, "D": 180, "E": 240, "F": 300}
-# BLUE    YELLOW   PURPLE    RED    ORANGE   GREEN
+color_dict = {"A": 0, "B": 60, "C": 120, "D": 180, "E": -120, "F": -60}
+#               BLUE    YELLOW   PURPLE    RED    ORANGE   GREEN
 
 
 # this function pushes the block
@@ -39,7 +40,10 @@ def kick_block(fire_type: str) -> None:
     PLATFORM_MOTOR.set_position(color_dict.get(fire_type))
     time.sleep(2)
     PUSH_MOTOR.set_position_relative(-90)
-    time.sleep(1)
+    time.sleep(0.3)
+    wave = sa.WaveObject.from_wave_file("music/vine_boom.wav")
+    play_obj = wave.play()
+    time.sleep(0.7)
     PUSH_MOTOR.set_position_relative(90)
     time.sleep(1)
     PLATFORM_MOTOR.set_position(0)
@@ -48,11 +52,9 @@ def kick_block(fire_type: str) -> None:
 
 # this function goes to a fire, deploys the suppressant, and comes back
 def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
-    print("do the thing")
+    print("IN FIRE MANOVER")
     follow_line_until_fire(color_to_follow)
     kick_block(fire_type)
-    mixer.Channel(1).play(pygame.mixer.Sound("/SeisLechesFinal/music/metal_pipe.ogg"))
-    mixer.Channel(2).play(pygame.mixer.Sound("/SeisLechesFinal/music/vine_boom.ogg"))
     backup()
     right_rotation_with_gyro(180)
     #demi_tour(color_to_follow)
@@ -63,9 +65,8 @@ def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
 
 
 # this function determines what's the position of the fire relative to the robot and uses fire_manoeuvre()
-def go_to_fire(
-    current_coord: tuple[int, int], current_dir: str, fire_list: list[tuple]
-) -> None:
+def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list[tuple]) -> int:
+    directions = ["up", "down", "left", "right"]
     for fire in fire_list:
         # we choose the next fire to go to and set its relative position to the robot
         # as well as the color of the street it has to go on
@@ -78,81 +79,96 @@ def go_to_fire(
             y = fire[0] - current_coord[0]
             x = fire[1] - current_coord[1]
             movement = [y, x]
-            print(current_dir)
+            # drum roll...
+            wave = sa.WaveObject.from_wave_file("music/drum_roll.wav")
+            play_obj = wave.play()
             if current_dir == "right":
                 if movement == [0, 1]:
                     relative_fire_position = "infront"  # BLUE
                     color_to_follow = "BLUE"
-                if movement == [1, 0]:
-                    relative_fire_position = "onleft"  # RED
+                    endDirection = directions.index("left")
+                if movement == [1,0]:
+                    relative_fire_position = "onleft" #RED
                     color_to_follow = "RED"
-                if movement == [-1, 0]:
-                    relative_fire_position = "onright"  # RED
+                    endDirection = directions.index("down")
+                if movement == [-1,0]:
+                    relative_fire_position = "onright" #RED
                     color_to_follow = "RED"
+                    endDirection = directions.index("up")
             if current_dir == "left":
                 if movement == [0, -1]:
                     relative_fire_position = "infront"  # BLUE
                     color_to_follow = "BLUE"
-                if movement == [-1, 0]:
-                    relative_fire_position = "onleft"  # RED
+                    endDirection = directions.index("right")
+                if movement == [-1,0]:
+                    relative_fire_position = "onleft" #RED
                     color_to_follow = "RED"
-                if movement == [1, 0]:
-                    relative_fire_position = "onright"  # RED
+                    endDirection = directions.index("up")
+                if movement == [1,0]:
+                    relative_fire_position = "onright" #RED
                     color_to_follow = "RED"
+                    endDirection = directions.index("down")
             if current_dir == "up":
-                if movement == [1, 0]:
-                    relative_fire_position = "infront"  # RED
+                print("current dir is up in go to fire")
+                if movement == [1,0]:
+                    print("I'm a dumbass cuz fire isn't up")
+                    relative_fire_position = "infront" #RED
                     color_to_follow = "RED"
-                if movement == [0, -1]:
-                    relative_fire_position = "onleft"  # BLUE
+                    endDirection = directions.index("down")
+                if movement == [0,-1]:
+                    relative_fire_position = "onleft" #BLUE
                     color_to_follow = "BLUE"
-                if movement == [0, 1]:
-                    relative_fire_position = "onright"  # BLUE
+                    endDirection = directions.index("right")
+                if movement == [0,1]:
+                    relative_fire_position = "onright" #BLUE
                     color_to_follow = "BLUE"
+                    endDirection = directions.index("left")
             if current_dir == "down":
                 if movement == [-1, 0]:
                     relative_fire_position = "infront"  # RED
                     color_to_follow = "RED"
-                if movement == [0, 1]:
-                    relative_fire_position = "onleft"  # BLUE
+                    endDirection = directions.index("up")
+                if movement == [0,1]:
+                    relative_fire_position = "onleft" #BLUE
                     color_to_follow = "BLUE"
-                if movement == [0, -1]:
-                    relative_fire_position = "onright"  # BLUE
+                    endDirection = directions.index("left")
+                if movement == [0,-1]:
+                    relative_fire_position = "onright" #BLUE
                     color_to_follow = "BLUE"
-            print(relative_fire_position)
+                    endDirection = directions.index("right")
 
             # there are only three directions the robot can go once we know where the fire is:
             # forward, left, right
+            
             if relative_fire_position == "infront":
-                print("fire in front, following " + color_to_follow + "line")
                 fire_manoeuvre(color_to_follow, fire[2])
-                right_rotation_with_gyro(180) # face the same direction as the one coming in
-
+                #right_rotation_with_gyro(180) # face the same direction as the one coming in
             if relative_fire_position == "onleft":
-                print("fire on the left, following " + color_to_follow + "line")
                 left_rotation_with_gyro(90)
                 fire_manoeuvre(color_to_follow, fire[2])
-                left_rotation_with_gyro(90) # face the same direction as the one coming in
-
+                #left_rotation_with_gyro(90) # face the same direction as the one coming in
             if relative_fire_position == "onright":
-                print("fire on the right, following " + color_to_follow + "line")
                 right_rotation_with_gyro(90)
                 fire_manoeuvre(color_to_follow, fire[2])
-                right_rotation_with_gyro(90) # face the same direction as the one coming in
-
+                #right_rotation_with_gyro(90)# face the same direction as the one coming in
+            
             fire_list.remove(fire)
-            break
+            return endDirection
 
-#def main():
-    #try:
+
+
+def main():
+    try:
         #fire_manoeuvre("RED", "D")
         #go_to_fire((1,1),"left",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
         #backup()
+        #left_rotation_with_gyro(180)
+        kick_block("D")
        
 
-    #except KeyboardInterrupt:
-     #   BP.reset_all()
+    except KeyboardInterrupt:
+        BP.reset_all()
 
 
-# if __name__ == "__main__":
-# main()
+if __name__ == "__main__":
+    main()

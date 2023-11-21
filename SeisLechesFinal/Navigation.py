@@ -2,12 +2,12 @@ from utils.brick import BP, Motor, EV3GyroSensor
 from utils.pathfinding import pathfind, get_fires
 from line_follower import *
 from BlockDeploy import *
-from pygame import mixer
+import simpleaudio as sa
 import time
 
 FORWARD_SPEED = 0
-LEFT_MOTOR = Motor("A")
-RIGHT_MOTOR = Motor("D")
+LEFT_MOTOR = Motor("D")
+RIGHT_MOTOR = Motor("A")
 ROTATION_DEGREES = -795.77
 POWER_LIMIT = 10
 RW = 2.16
@@ -22,7 +22,7 @@ GYRO_SENSOR.set_mode("ABS")
 LEFT_MOTOR.set_limits(75)
 RIGHT_MOTOR.set_limits(75)
 
-#function makes robot move forward a certain distance
+
 def forward(dist: int):
     time.sleep(2)
     LEFT_MOTOR.set_position_relative(dist * DISTTODEG)
@@ -31,8 +31,7 @@ def forward(dist: int):
 
 
 
-#function performes movements recieved by the pathfinding algorithm, takes movements and fire locations as input
-#this function also takes into account the direction the robot is facing and adjusts it with each rotation
+
 def coordinateConversion(movements, fires):
     directions = ["up", "down", "left", "right"]
     current_dir = directions.index("up")
@@ -43,7 +42,6 @@ def coordinateConversion(movements, fires):
 
     for movement in movements:
         if movement == (0, 1):
-            # print("0,1")
             x = x + 1
             current_coor = (y, x)
             if current_dir == directions.index("up"):
@@ -69,9 +67,8 @@ def coordinateConversion(movements, fires):
             current_dir = directions.index("up")
             follow_line("RED")
         elif movement == (0, -1):
-            x = x - 1
-            current_coor = (y, x)
-            # print("0,-1")
+            x = x-1
+            current_coor = (y,x)
             if current_dir == directions.index("up"):
                 left_rotation_with_gyro(90)
             elif current_dir == directions.index("down"):
@@ -82,9 +79,8 @@ def coordinateConversion(movements, fires):
             current_dir = directions.index("left")
             follow_line("BLUE")
         elif movement == (-1, 0):
-            y = y - 1
-            current_coor = (y, x)
-            # print("-1,0")
+            y = y-1
+            current_coor = (y,x)
             if current_dir == directions.index("up"):
                 left_rotation_with_gyro(90)
                 left_rotation_with_gyro(90)
@@ -94,27 +90,36 @@ def coordinateConversion(movements, fires):
                 right_rotation_with_gyro(90)
             current_dir = directions.index("down")
             follow_line("RED")
-        elif movement == (0, 0):
-            go_to_fire(current_coor, directions[current_dir], fires)
-            print("deliver fire")
+        elif movement == (0,0):
+            #print("in the 0,0")
+            current_dir = go_to_fire(current_coor,directions[current_dir],fires)
+            print("Current dir returned in navigation:" + directions[current_dir])
         else:
             return current_dir
 
 
 def main():
     try:
-        mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
+        #mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
+        wave = sa.WaveObject.from_wave_file("music/tokyo_drift.wav")
+        tokyo_drift = wave.play()
         payload = pathfind()
         coordinateConversion(payload[0], payload[1])
+        tokyo_drift.stop()
+        wave = sa.WaveObject.from_wave_file("music/mario_complete.wav")
+        mario = wave.play()
+        mario.wait_done()
         #left_rotation_with_gyro(90)
         #LEFT_MOTOR.set_position_relative(90)
         #RIGHT_MOTOR.set_position_relative(-90)
         #wait_ready_sensors()
-        #print(GYRO_SENSOR.get_abs_measure())
-    except KeyboardInterrupt:
+    except Exception as e:
+        print(e)
+    finally:
+        sa.stop_all()
         BP.reset_all()
 
 if __name__ == '__main__':
     main()
-    mixer.music.stop()
+    #mixer.music.stop()
     BP.reset_all()
