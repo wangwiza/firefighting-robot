@@ -10,7 +10,7 @@ PUSH_MOTOR.set_limits(22)
 PLATFORM_MOTOR = Motor("C")
 PLATFORM_MOTOR.set_limits(20)
 
-color_dict = {"A": 0, "B": 60, "C": 115, "D": 180, "E": -115, "F": -60}
+color_dict = {"A": 0, "B": 55, "C": 125, "D": 180, "E": -125, "F": -55}
 #               BLUE    YELLOW   PURPLE    RED    ORANGE   GREEN
 
 
@@ -164,13 +164,14 @@ def main():
         #go_to_fire((1,1),"left",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
         #backup()
         #left_rotation_with_gyro(180)
-        PLATFORM_MOTOR.set_position(0)
+        #PLATFORM_MOTOR.set_position(0)
+        PLATFORM_MOTOR.reset_encoder()
         #kick_block("F")
         #kick_block("E")
         #kick_block("D")
         #kick_block("B")
         #kick_block("C")
-        #kick_block("A")
+        kick_block("C")
        
 
     except KeyboardInterrupt:
