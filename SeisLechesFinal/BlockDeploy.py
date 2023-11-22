@@ -10,7 +10,7 @@ PUSH_MOTOR.set_limits(22)
 PLATFORM_MOTOR = Motor("C")
 PLATFORM_MOTOR.set_limits(20)
 
-color_dict = {"A": 0, "B": 60, "C": 120, "D": 180, "E": -120, "F": -60}
+color_dict = {"A": 0, "B": 60, "C": 115, "D": 180, "E": -115, "F": -60}
 #               BLUE    YELLOW   PURPLE    RED    ORANGE   GREEN
 
 
@@ -40,13 +40,13 @@ def kick_block(fire_type: str) -> None:
     PLATFORM_MOTOR.set_position(color_dict.get(fire_type))
     time.sleep(2)
     PUSH_MOTOR.set_position_relative(-90)
-    time.sleep(0.3)
+    time.sleep(0.4)
     wave = sa.WaveObject.from_wave_file("music/vine_boom.wav")
     play_obj = wave.play()
-    time.sleep(0.7)
+    time.sleep(0.6)
     PUSH_MOTOR.set_position_relative(90)
     time.sleep(1)
-    PLATFORM_MOTOR.set_position(0)
+    #PLATFORM_MOTOR.set_position(0)
     # back()
 
 
@@ -80,8 +80,8 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
             x = fire[1] - current_coord[1]
             movement = [y, x]
             # drum roll...
-            wave = sa.WaveObject.from_wave_file("music/drum_roll.wav")
-            play_obj = wave.play()
+            wave = sa.WaveObject.from_wave_file("music/kahoot.wav")
+            kahoot = wave.play()
             if current_dir == "right":
                 if movement == [0, 1]:
                     relative_fire_position = "infront"  # BLUE
@@ -153,6 +153,7 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
                 #right_rotation_with_gyro(90)# face the same direction as the one coming in
             
             fire_list.remove(fire)
+            kahoot.stop()
             return endDirection
 
 
@@ -163,7 +164,13 @@ def main():
         #go_to_fire((1,1),"left",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
         #backup()
         #left_rotation_with_gyro(180)
-        kick_block("D")
+        PLATFORM_MOTOR.set_position(0)
+        #kick_block("F")
+        #kick_block("E")
+        #kick_block("D")
+        #kick_block("B")
+        #kick_block("C")
+        #kick_block("A")
        
 
     except KeyboardInterrupt:

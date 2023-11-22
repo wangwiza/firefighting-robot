@@ -147,9 +147,15 @@ def follow_line(color):
         if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
             LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(FAST_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
         elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
             LEFT_MOTOR.set_power(FAST_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
         else:
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)

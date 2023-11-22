@@ -101,9 +101,10 @@ def coordinateConversion(movements, fires):
 def main():
     try:
         #mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
+        #BlockDeploy.PLATFORM_MOTOR.reset_encoder()
+        payload = pathfind()
         wave = sa.WaveObject.from_wave_file("music/tokyo_drift.wav")
         tokyo_drift = wave.play()
-        payload = pathfind()
         coordinateConversion(payload[0], payload[1])
         tokyo_drift.stop()
         wave = sa.WaveObject.from_wave_file("music/mario_complete.wav")
