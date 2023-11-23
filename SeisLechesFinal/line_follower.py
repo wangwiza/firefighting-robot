@@ -49,6 +49,7 @@ def left_rot(angle: int):
         time.sleep(0.02)
     stop_both()
 
+
 # this function makes the robot turn right for a {angle} degrees
 def right_rot(angle: int):
     # print("rotating right")
@@ -61,56 +62,57 @@ def right_rot(angle: int):
         time.sleep(0.02)
     stop_both()
 
-#this function makes a left rotation with the gyro sensor (the last part of the turn is slowed down to make sure the robot does not overshoot)
+
+# this function makes a left rotation with the gyro sensor (the last part of the turn is slowed down to make sure the robot does not overshoot)
 def left_rotation_with_gyro(angle: int):
-        original_angle = GYRO_SENSOR.get_abs_measure()
-        LEFT_MOTOR.set_power(-SLOW_POWER)
-        RIGHT_MOTOR.set_power(SLOW_POWER)
-        angles = []
-        while True:
-            deg = GYRO_SENSOR.get_abs_measure()
-            angles.append(deg)
-            if deg is None:
-                continue
-            if deg <= original_angle-angle+30:
-                break
-            time.sleep(0.02)
-        LEFT_MOTOR.set_power(-15)
-        RIGHT_MOTOR.set_power(15)
-        while True:
-            deg = GYRO_SENSOR.get_abs_measure()
-            angles.append(deg)
-            if deg is None:
-                continue
-            if deg <= original_angle-angle:
-                break
-            time.sleep(0.02)
-        stop_both()
-        return angles
+    original_angle = GYRO_SENSOR.get_abs_measure()
+    LEFT_MOTOR.set_power(-SLOW_POWER)
+    RIGHT_MOTOR.set_power(SLOW_POWER)
+    angles = []
+    while True:
+        deg = GYRO_SENSOR.get_abs_measure()
+        angles.append(deg)
+        if deg is None:
+            continue
+        if deg <= original_angle - angle + 30:
+            break
+        time.sleep(0.02)
+    LEFT_MOTOR.set_power(-15)
+    RIGHT_MOTOR.set_power(15)
+    while True:
+        deg = GYRO_SENSOR.get_abs_measure()
+        angles.append(deg)
+        if deg is None:
+            continue
+        if deg <= original_angle - angle:
+            break
+        time.sleep(0.02)
+    stop_both()
+    return angles
 
 
 # this function makes the robot turn right for a {angle} degrees
 def right_rotation_with_gyro(angle: int):
-        original_angle = GYRO_SENSOR.get_abs_measure()
-        LEFT_MOTOR.set_power(SLOW_POWER)
-        RIGHT_MOTOR.set_power(-(SLOW_POWER-2))
-        while True:
-            deg = GYRO_SENSOR.get_abs_measure()
-            if deg is None:
-                continue
-            if deg >= original_angle + angle-30:
-                break
-            time.sleep(0.02)
-        LEFT_MOTOR.set_power(15)
-        RIGHT_MOTOR.set_power(-15)
-        while True:
-            deg = GYRO_SENSOR.get_abs_measure()
-            if deg is None:
-                continue
-            if deg >= original_angle + angle:
-                break
-            time.sleep(0.02)
-        stop_both()
+    original_angle = GYRO_SENSOR.get_abs_measure()
+    LEFT_MOTOR.set_power(SLOW_POWER)
+    RIGHT_MOTOR.set_power(-(SLOW_POWER - 2))
+    while True:
+        deg = GYRO_SENSOR.get_abs_measure()
+        if deg is None:
+            continue
+        if deg >= original_angle + angle - 30:
+            break
+        time.sleep(0.02)
+    LEFT_MOTOR.set_power(15)
+    RIGHT_MOTOR.set_power(-15)
+    while True:
+        deg = GYRO_SENSOR.get_abs_measure()
+        if deg is None:
+            continue
+        if deg >= original_angle + angle:
+            break
+        time.sleep(0.02)
+    stop_both()
 
 
 # this function does a 180, and is used after deploying the robot to come back
@@ -140,18 +142,17 @@ def follow_line(color):
         LEFT_MOTOR.set_power(SLOW_POWER)
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
-    stop_both()
-    while left_color != "GREEN" or right_color != "GREEN":
+    while left_color != "GREEN" and right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
+        if left_color == color:
             LEFT_MOTOR.set_power(-SLOW_POWER)
-            RIGHT_MOTOR.set_power(FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
             time.sleep(0.1)
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
-        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
-            LEFT_MOTOR.set_power(FAST_POWER)
+        elif right_color == color:
+            LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
             time.sleep(0.1)
             LEFT_MOTOR.set_power(SLOW_POWER)
@@ -160,22 +161,37 @@ def follow_line(color):
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
+    while left_color != "GREEN" or right_color != "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == "GREEN" and right_color != "GREEN":
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        elif left_color != "GREEN" and right_color == "GREEN":
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+        else:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    stop_both()
     end_angle = GYRO_SENSOR.get_abs_measure()
-    
-    if (end_angle < (initial_angle - 10)):
+
+    if end_angle < (initial_angle - 10):
         rot = initial_angle - end_angle
         right_rotation_with_gyro(rot - 5)
-        
-    if (end_angle > (initial_angle + 10)):
+
+    if end_angle > (initial_angle + 10):
         rot = end_angle - initial_angle
         left_rotation_with_gyro(rot - 5)
-    
-    
+
     LEFT_MOTOR.set_power(SLOW_POWER)
     RIGHT_MOTOR.set_power(SLOW_POWER)
     time.sleep(0.4)
     stop_both()
-#this function follows line backwards
+
+
+# this function follows line backwards
 def follow_line_backwards(color):
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -192,17 +208,23 @@ def follow_line_backwards(color):
         if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(-FAST_POWER)
-            time.sleep(0.05)
+            time.sleep(0.1)
             LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
-            time.sleep(0.1)
-        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
+            time.sleep(0.05)
             LEFT_MOTOR.set_power(-FAST_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
             time.sleep(0.05)
+        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
+            LEFT_MOTOR.set_power(-FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+            time.sleep(0.1)
             LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
-            time.sleep(0.1)
+            time.sleep(0.05)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-FAST_POWER)
+            time.sleep(0.05)
         else:
             LEFT_MOTOR.set_power(-SLOW_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
@@ -222,21 +244,40 @@ def follow_line_until_fire(color):
         LEFT_MOTOR.set_power(SLOW_POWER)
         RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
-    stop_both()
+    while left_color != "GREEN" and right_color != "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == color:
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        elif right_color == color:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        else:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
     while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
+        if left_color == "GREEN" and right_color != "GREEN":
             LEFT_MOTOR.set_power(-SLOW_POWER)
-            RIGHT_MOTOR.set_power(FAST_POWER)
-        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
-            LEFT_MOTOR.set_power(FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        elif left_color != "GREEN" and right_color == "GREEN":
+            LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(-SLOW_POWER)
         else:
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
     stop_both()
+
 
 # this function waits until the motors are done moving before executing a function that uses them
 def wait_for_motors():
@@ -248,11 +289,11 @@ def wait_for_motors():
 def main():
     wait_ready_sensors()
     try:
-        #backup()
-        #right_rotation_with_gyro(180)
+        # backup()
+        # right_rotation_with_gyro(180)
         angles = left_rotation_with_gyro(720)
-        #with open('720_out.json','w') as json_file:
-            #json.dump(angles,json_file)
+        # with open('720_out.json','w') as json_file:
+        # json.dump(angles,json_file)
     except Exception as e:
         print(e)
     finally:
