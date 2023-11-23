@@ -164,11 +164,11 @@ def follow_line(color):
     
     if (end_angle < (initial_angle - 10)):
         rot = initial_angle - end_angle
-        right_rotation_with_gyro(rot)
+        right_rotation_with_gyro(rot - 5)
         
     if (end_angle > (initial_angle + 10)):
         rot = end_angle - initial_angle
-        left_rotation_with_gyro(rot)
+        left_rotation_with_gyro(rot - 5)
     
     
     LEFT_MOTOR.set_power(SLOW_POWER)
@@ -248,9 +248,9 @@ def wait_for_motors():
 def main():
     wait_ready_sensors()
     try:
-        backup()
+        #backup()
         #right_rotation_with_gyro(180)
-        #angles = left_rotation_with_gyro(720)
+        angles = left_rotation_with_gyro(720)
         #with open('720_out.json','w') as json_file:
             #json.dump(angles,json_file)
     except Exception as e:

@@ -9,8 +9,8 @@ PUSH_MOTOR = Motor("B")
 PUSH_MOTOR.set_limits(22)
 PLATFORM_MOTOR = Motor("C")
 PLATFORM_MOTOR.set_limits(20)
-
-color_dict = {"A": 0, "B": 55, "C": 125, "D": 180, "E": -125, "F": -55}
+#PLATFORM_MOTOR.set_power(20)
+color_dict = {"A": 0, "B": 55, "C": 128, "D": 180, "E": -128, "F": -55}
 #               BLUE    YELLOW   PURPLE    RED    ORANGE   GREEN
 
 
@@ -37,16 +37,23 @@ def wait_for_turning():
 
 # this function chooses and kicks the appropriate block
 def kick_block(fire_type: str) -> None:
+    
+    time.sleep(1)
+   # PLATFORM_MOTOR.reset_encoder()
+    print("turning now...")
+    print(color_dict.get(fire_type))
     PLATFORM_MOTOR.set_position(color_dict.get(fire_type))
-    time.sleep(2)
+    time.sleep(3)
+    print("Pushing now..")
     PUSH_MOTOR.set_position_relative(-90)
     time.sleep(0.4)
     wave = sa.WaveObject.from_wave_file("music/vine_boom.wav")
     play_obj = wave.play()
     time.sleep(0.6)
+    print("kicker going back...")
     PUSH_MOTOR.set_position_relative(90)
-    time.sleep(1)
-    #PLATFORM_MOTOR.set_position(0)
+    time.sleep(2)
+    PLATFORM_MOTOR.set_position(0)
     # back()
 
 
@@ -161,21 +168,21 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
 def main():
     try:
         #fire_manoeuvre("RED", "D")
-        #go_to_fire((1,1),"left",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
+        
+        #go_to_fire((1,1),"up",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
         #backup()
         #left_rotation_with_gyro(180)
-        #PLATFORM_MOTOR.set_position(0)
-        PLATFORM_MOTOR.reset_encoder()
-        #kick_block("F")
-        #kick_block("E")
-        #kick_block("D")
-        #kick_block("B")
-        #kick_block("C")
+       # PLATFORM_MOTOR.set_position(0)
+        #PLATFORM_MOTOR.reset_encoder()
+        #time.sleep(0.2)
+        time.sleep(1)
         kick_block("C")
+        time.sleep(1)
        
 
     except KeyboardInterrupt:
         BP.reset_all()
+        
 
 
 if __name__ == "__main__":
