@@ -65,11 +65,12 @@ def kick_block(fire_type: str) -> None:
    # PLATFORM_MOTOR.reset_encoder()
     print("turning now...")
     rotate_platform_to(color_dict.get(fire_type))
+    time.sleep(0.5)
     print("After turn platform position" + str(PLATFORM_MOTOR.get_position()))
     print("Pushing now..")
     PUSH_MOTOR.set_position_relative(-90)
     time.sleep(0.4)
-    wave = sa.WaveObject.from_wave_file("music/vine_boom.wav")
+    wave = sa.WaveObject.from_wave_file("music/metal_pipe.wav")
     play_obj = wave.play()
     time.sleep(0.6)
     print("kicker going back...")
@@ -84,12 +85,10 @@ def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
     print("IN FIRE MANOVER")
     follow_line_until_fire(color_to_follow)
     kick_block(fire_type)
-    backup()
-    right_rotation_with_gyro(180)
-    #demi_tour(color_to_follow)
+    follow_line_backwards(color_to_follow)
     #backup()
-    #follow_line_backwards(color_to_follow)
-    #right_rot(180)
+    right_rotation_with_gyro(180)
+    #demi_tour()
     follow_line(color_to_follow)
 
 
@@ -189,15 +188,10 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
 
 def main():
     try:
-        #fire_manoeuvre("RED", "D")
         wait_ready_sensors()
-        #go_to_fire((1,1),"up",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
-        #backup()
-        #left_rotation_with_gyro(180)
-       # PLATFORM_MOTOR.set_position(0)
-        #PLATFORM_MOTOR.reset_encoder()
-        #time.sleep(0.2)
         PLATFORM_MOTOR.float_motor()
+        while True:
+             pass
     except KeyboardInterrupt:
         PLATFORM_MOTOR.reset_encoder()
         BP.reset_all()

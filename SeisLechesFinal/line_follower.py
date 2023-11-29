@@ -35,7 +35,7 @@ def stop_both():
 # this function is used to go reverse for a little bit after deploying a suppressant
 def backup():
     LEFT_MOTOR.set_power(-20)
-    RIGHT_MOTOR.set_power(-18)
+    RIGHT_MOTOR.set_power(-20)
     time.sleep(1.8)
     stop_both()
 
@@ -118,18 +118,32 @@ def right_rotation_with_gyro(angle: int):
 
 
 # this function does a 180, and is used after deploying the robot to come back
-def demi_tour(color_to_follow: str):
-    start = LEFT_MOTOR.get_position()
-    LEFT_MOTOR.set_power(20)
-    RIGHT_MOTOR.set_power(-20)
+def demi_tour():
+    original_angle = GYRO_SENSOR.get_abs_measure()
+    LEFT_MOTOR.set_power(SLOW_POWER)
+    RIGHT_MOTOR.set_power(-(SLOW_POWER - 2))
     while True:
-        while LEFT_MOTOR.get_position() < start + (90 - 8) * ORIENTTODEG:
-            pass
-        if LEFT_CS == color_to_follow:
+        deg = GYRO_SENSOR.get_abs_measure()
+        if deg is None:
+            continue
+        if deg >= original_angle + 180 - 30:
             break
-        else:
-            pass
-        time.sleep(0.02)
+        time.sleep(SAMPLE_DELAY)
+    LEFT_MOTOR.set_power(15)
+    RIGHT_MOTOR.set_power(-15)
+    while True:
+        deg = GYRO_SENSOR.get_abs_measure()
+        if deg is None:
+            continue
+        if deg >= original_angle + 180:
+            break
+        time.sleep(SAMPLE_DELAY)
+    left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    while left_color != "RED" and right_color != "RED":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        time.sleep(SAMPLE_DELAY)
     stop_both()
 
 
@@ -189,54 +203,11 @@ def follow_line(color):
 
     LEFT_MOTOR.set_power(SLOW_POWER)
     RIGHT_MOTOR.set_power(SLOW_POWER)
-    time.sleep(0.4)
+    time.sleep(0.35)
     stop_both()
 
 
-# this function follows line backwards
-def follow_line_backwards(color):
-    left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-    while left_color == "GREEN" or right_color == "GREEN":
-        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        LEFT_MOTOR.set_power(-SLOW_POWER)
-        RIGHT_MOTOR.set_power(-SLOW_POWER)
-        time.sleep(SAMPLE_DELAY)
-    while left_color != "GREEN" or right_color != "GREEN":
-        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
-        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
-        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
-            LEFT_MOTOR.set_power(SLOW_POWER)
-            RIGHT_MOTOR.set_power(-FAST_POWER)
-            time.sleep(0.1)
-            LEFT_MOTOR.set_power(-SLOW_POWER)
-            RIGHT_MOTOR.set_power(-SLOW_POWER)
-            time.sleep(0.05)
-            LEFT_MOTOR.set_power(-FAST_POWER)
-            RIGHT_MOTOR.set_power(SLOW_POWER)
-            time.sleep(0.05)
-        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
-            LEFT_MOTOR.set_power(-FAST_POWER)
-            RIGHT_MOTOR.set_power(SLOW_POWER)
-            time.sleep(0.1)
-            LEFT_MOTOR.set_power(-SLOW_POWER)
-            RIGHT_MOTOR.set_power(-SLOW_POWER)
-            time.sleep(0.05)
-            LEFT_MOTOR.set_power(SLOW_POWER)
-            RIGHT_MOTOR.set_power(-FAST_POWER)
-            time.sleep(0.05)
-        else:
-            LEFT_MOTOR.set_power(-SLOW_POWER)
-            RIGHT_MOTOR.set_power(-SLOW_POWER)
-        time.sleep(SAMPLE_DELAY)
-    LEFT_MOTOR.set_power(-SLOW_POWER)
-    RIGHT_MOTOR.set_power(-SLOW_POWER)
-    time.sleep(0.2)
-    stop_both()
-
-
-def follow_line_until_fire(color):
+def follow_line_no_gyro(color):
     left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
     right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
     while left_color == "GREEN" or right_color == "GREEN":
@@ -277,6 +248,107 @@ def follow_line_until_fire(color):
             LEFT_MOTOR.set_power(SLOW_POWER)
             RIGHT_MOTOR.set_power(SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
+    LEFT_MOTOR.set_power(SLOW_POWER)
+    RIGHT_MOTOR.set_power(SLOW_POWER)
+    time.sleep(0.4)
+    stop_both()
+
+
+# this function follows line backwards
+def follow_line_backwards(color):
+    left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    while left_color == "GREEN" or right_color == "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        LEFT_MOTOR.set_power(-SLOW_POWER)
+        RIGHT_MOTOR.set_power(-SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    t_end = time.time() + 1
+    while time.time() < t_end:
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == color or (left_color == "GREEN" and right_color != "GREEN"):
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-FAST_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.05)
+            LEFT_MOTOR.set_power(-FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+            time.sleep(0.05)
+        elif right_color == color or (left_color != "GREEN" and right_color == "GREEN"):
+            LEFT_MOTOR.set_power(-FAST_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.05)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-FAST_POWER)
+            time.sleep(0.05)
+        else:
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    LEFT_MOTOR.set_power(-SLOW_POWER)
+    RIGHT_MOTOR.set_power(-SLOW_POWER)
+    time.sleep(0.2)
+    stop_both()
+
+
+def follow_line_until_fire(color):
+    initial_angle = GYRO_SENSOR.get_abs_measure()
+    left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+    right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+    while left_color == "GREEN" or right_color == "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        LEFT_MOTOR.set_power(SLOW_POWER)
+        RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    while left_color != "GREEN" and right_color != "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == color:
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        elif right_color == color:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+            time.sleep(0.1)
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        else:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    while left_color != "GREEN" or right_color != "GREEN":
+        left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
+        right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
+        if left_color == "GREEN" and right_color != "GREEN":
+            LEFT_MOTOR.set_power(-SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        elif left_color != "GREEN" and right_color == "GREEN":
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(-SLOW_POWER)
+        else:
+            LEFT_MOTOR.set_power(SLOW_POWER)
+            RIGHT_MOTOR.set_power(SLOW_POWER)
+        time.sleep(SAMPLE_DELAY)
+    end_angle = GYRO_SENSOR.get_abs_measure()
+
+    if end_angle < (initial_angle - 5):
+        rot = initial_angle - end_angle
+        right_rotation_with_gyro(rot - 5)
+
+    if end_angle > (initial_angle + 5):
+        rot = end_angle - initial_angle
+        left_rotation_with_gyro(rot - 5)
     stop_both()
 
 
@@ -290,9 +362,7 @@ def wait_for_motors():
 def main():
     wait_ready_sensors()
     try:
-        follow_line_backwards("RED")
-        follow_line_backwards("RED")
-        follow_line_backwards("RED")
+        print("bozo don't run this")
     except Exception as e:
         print(e)
     finally:
