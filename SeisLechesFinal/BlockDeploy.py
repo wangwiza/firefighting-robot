@@ -1,4 +1,4 @@
-from utils.brick import BP, Motor
+from utils.brick import BP, Motor, wait_ready_sensors
 import time
 import math
 from line_follower import *
@@ -6,13 +6,14 @@ from line_follower import *
 import simpleaudio as sa
 
 PUSH_MOTOR = Motor("B")
-PUSH_MOTOR.set_limits(22)
+PUSH_MOTOR.set_limits(15)
 PLATFORM_MOTOR = Motor("C")
 PLATFORM_MOTOR.set_limits(20)
 #PLATFORM_MOTOR.set_power(20)
 color_dict = {"A": 0, "B": 55, "C": 128, "D": 180, "E": -128, "F": -55}
 #               BLUE    YELLOW   PURPLE    RED    ORANGE   GREEN
 
+wait_ready_sensors()
 
 # this function pushes the block
 def push():
@@ -33,17 +34,38 @@ def wait_for_turning():
 
 
 # [(1,2,'B'),(3,3,'A'),(0,2,'C')]
-
+def rotate_platform_to(pos: int) -> None:
+    start = PLATFORM_MOTOR.get_position()
+    if pos < start:
+        PLATFORM_MOTOR.set_power(-20)
+        while PLATFORM_MOTOR.get_position() > pos + 15:
+            print((pos, PLATFORM_MOTOR.get_position()))
+            time.sleep(0.02)
+        PLATFORM_MOTOR.set_power(-10)
+        while PLATFORM_MOTOR.get_position() > pos:
+            print((pos, PLATFORM_MOTOR.get_position()))
+            time.sleep(0.02)
+    elif pos > start:
+        PLATFORM_MOTOR.set_power(20)
+        while PLATFORM_MOTOR.get_position() < pos - 15:
+            print((pos, PLATFORM_MOTOR.get_position()))
+            time.sleep(0.02)
+        PLATFORM_MOTOR.set_power(10)
+        while PLATFORM_MOTOR.get_position() < pos:
+            print((pos, PLATFORM_MOTOR.get_position()))
+            time.sleep(0.02)
+    PLATFORM_MOTOR.set_power(0)
+    
 
 # this function chooses and kicks the appropriate block
 def kick_block(fire_type: str) -> None:
-    
+    print("Current platform position" + str(PLATFORM_MOTOR.get_position()))
+    print("Need to get to " + str(color_dict.get(fire_type)))
     time.sleep(1)
    # PLATFORM_MOTOR.reset_encoder()
     print("turning now...")
-    print(color_dict.get(fire_type))
-    PLATFORM_MOTOR.set_position(color_dict.get(fire_type))
-    time.sleep(3)
+    rotate_platform_to(color_dict.get(fire_type))
+    print("After turn platform position" + str(PLATFORM_MOTOR.get_position()))
     print("Pushing now..")
     PUSH_MOTOR.set_position_relative(-90)
     time.sleep(0.4)
@@ -168,22 +190,20 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
 def main():
     try:
         #fire_manoeuvre("RED", "D")
-        
+        wait_ready_sensors()
         #go_to_fire((1,1),"up",[(0,3,'B'),(2,1,'E'),(2,2,'C')])
         #backup()
         #left_rotation_with_gyro(180)
        # PLATFORM_MOTOR.set_position(0)
         #PLATFORM_MOTOR.reset_encoder()
         #time.sleep(0.2)
-        time.sleep(1)
-        kick_block("C")
-        time.sleep(1)
-       
-
+        PLATFORM_MOTOR.float_motor()
     except KeyboardInterrupt:
+        PLATFORM_MOTOR.reset_encoder()
         BP.reset_all()
         
 
 
 if __name__ == "__main__":
     main()
+    BP.reset_all()

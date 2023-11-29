@@ -100,6 +100,7 @@ def coordinateConversion(movements, fires):
 
 def main():
     try:
+        wait_ready_sensors()
         #mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
         PLATFORM_MOTOR.reset_encoder()
         wave = sa.WaveObject.from_wave_file("music/tokyo_drift.wav")

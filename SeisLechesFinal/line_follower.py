@@ -11,6 +11,8 @@ RIGHT_CS = EV3ColorSensor(1)
 LEFT_CS = EV3ColorSensor(4)
 GYRO_SENSOR = EV3GyroSensor(3)
 
+wait_ready_sensors()
+
 FAST_POWER = 40
 SLOW_POWER = 30
 SAMPLE_DELAY = 0.02
@@ -177,11 +179,11 @@ def follow_line(color):
     stop_both()
     end_angle = GYRO_SENSOR.get_abs_measure()
 
-    if end_angle < (initial_angle - 10):
+    if end_angle < (initial_angle - 5):
         rot = initial_angle - end_angle
         right_rotation_with_gyro(rot - 5)
 
-    if end_angle > (initial_angle + 10):
+    if end_angle > (initial_angle + 5):
         rot = end_angle - initial_angle
         left_rotation_with_gyro(rot - 5)
 
@@ -201,7 +203,6 @@ def follow_line_backwards(color):
         LEFT_MOTOR.set_power(-SLOW_POWER)
         RIGHT_MOTOR.set_power(-SLOW_POWER)
         time.sleep(SAMPLE_DELAY)
-    stop_both()
     while left_color != "GREEN" or right_color != "GREEN":
         left_color = colo.identify_color(LEFT_CS.get_rgb(), colo.CS22_COLORS)
         right_color = colo.identify_color(RIGHT_CS.get_rgb(), colo.CS21_COLORS)
@@ -289,11 +290,9 @@ def wait_for_motors():
 def main():
     wait_ready_sensors()
     try:
-        # backup()
-        # right_rotation_with_gyro(180)
-        angles = left_rotation_with_gyro(720)
-        # with open('720_out.json','w') as json_file:
-        # json.dump(angles,json_file)
+        follow_line_backwards("RED")
+        follow_line_backwards("RED")
+        follow_line_backwards("RED")
     except Exception as e:
         print(e)
     finally:
