@@ -12,12 +12,13 @@ CS21_COLORS = { # The clean one
     'WOOD': (188.475, 169.656, 53.623)
 }
 
-
+#computes Eucledian distance of the RGB values
 def get_distance(rgb: list, cluster: tuple) -> float:
     return ((rgb[0]-cluster[0])**2+(rgb[1]-cluster[1])**2+(rgb[2]-cluster[2])**2)**0.5
 
-
+#Identifies the color being read by the color sensors
 def identify_color(rgb: list, color_dict: dict) -> str:
+    #when the sensor reads none, we treat it as wood 
     if None in rgb:
         return 'WOOD'
     result = min(color_dict.items(), key=lambda c: get_distance(rgb, c[1]))[0]

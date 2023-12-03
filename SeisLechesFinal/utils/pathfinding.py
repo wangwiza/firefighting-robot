@@ -107,6 +107,7 @@ def astar(maze, start, end):
             open_list.append(child)
 
 
+#gets fire input from users
 def get_fires():
     coords = input(
         "E.g. 1,2,B,2,2,A,3,0,E\nEnter the three fire coordinates and types: "
@@ -117,7 +118,7 @@ def get_fires():
     ]
     return result
 
-
+#generates the map with fire locations (coordinates are inverted)
 def generate_maze_with_fires(coords):
     maze = [[0, 0, 0, 0], 
             [0, 0, 0, 0], 
@@ -127,7 +128,7 @@ def generate_maze_with_fires(coords):
         maze[c[0]][c[1]] = 1
     return maze
 
-
+#generates path the robot needs to take based on the grid and fire
 def generate_path_from_fires(maze, fires):
     full_path = []
     start = (0, 0)
@@ -140,19 +141,19 @@ def generate_path_from_fires(maze, fires):
     full_path.extend(astar(maze, start, (0, 0)))
     return full_path
 
-
+# generates the shortest path the robot should take
 def generate_shortest_extinguishing_path(maze, fires):
     fire_orders = list(itertools.permutations(fires))
     paths = [generate_path_from_fires(maze, order) for order in fire_orders]
     return min(paths, key=len)
 
-
+# transforms the path into movement coordinates
 def translate_path_to_movements(path):
     movements = []
     for i in range(len(path) - 1):
         movements.append((path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]))
     return movements
-
+#combines all the functions to return the required movements based off of user's fire input.
 def pathfind():
     fires = get_fires()
     maze = generate_maze_with_fires(fires)

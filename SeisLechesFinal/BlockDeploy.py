@@ -17,13 +17,11 @@ wait_ready_sensors()
 
 # this function pushes the block
 def push():
-    # time.sleep(0.1)
     PUSH_MOTOR.set_position_relative(90)
 
 
 # this function brings the pusher back to its original position
 def back():
-    # time.sleep(0.1)
     PUSH_MOTOR.set_position_relative(-90)
 
 
@@ -32,8 +30,7 @@ def wait_for_turning():
     while PLATFORM_MOTOR.get_dps():
         time.sleep(0.1)
 
-
-# [(1,2,'B'),(3,3,'A'),(0,2,'C')]
+#fuction rotates platfom to the inserted angle.
 def rotate_platform_to(pos: int) -> None:
     start = PLATFORM_MOTOR.get_position()
     if pos < start:
@@ -62,7 +59,6 @@ def kick_block(fire_type: str) -> None:
     print("Current platform position" + str(PLATFORM_MOTOR.get_position()))
     print("Need to get to " + str(color_dict.get(fire_type)))
     time.sleep(1)
-   # PLATFORM_MOTOR.reset_encoder()
     print("turning now...")
     rotate_platform_to(color_dict.get(fire_type))
     time.sleep(0.5)
@@ -86,9 +82,7 @@ def fire_manoeuvre(color_to_follow: str, fire_type: str) -> None:
     follow_line_until_fire(color_to_follow)
     kick_block(fire_type)
     follow_line_backwards(color_to_follow)
-    #backup()
     right_rotation_with_gyro(180)
-    #demi_tour()
     follow_line(color_to_follow)
 
 
@@ -170,15 +164,15 @@ def go_to_fire(current_coord: tuple[int, int], current_dir: str, fire_list: list
             
             if relative_fire_position == "infront":
                 fire_manoeuvre(color_to_follow, fire[2])
-                #right_rotation_with_gyro(180) # face the same direction as the one coming in
+                # face the same direction as the one coming in
             if relative_fire_position == "onleft":
                 left_rotation_with_gyro(90)
                 fire_manoeuvre(color_to_follow, fire[2])
-                #left_rotation_with_gyro(90) # face the same direction as the one coming in
+                # face the same direction as the one coming in
             if relative_fire_position == "onright":
                 right_rotation_with_gyro(90)
                 fire_manoeuvre(color_to_follow, fire[2])
-                #right_rotation_with_gyro(90)# face the same direction as the one coming in
+                # face the same direction as the one coming in
             
             fire_list.remove(fire)
             kahoot.stop()
