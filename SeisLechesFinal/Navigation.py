@@ -94,29 +94,29 @@ def coordinateConversion(movements, fires):
             #print("in the 0,0")
             current_dir = go_to_fire(current_coor,directions[current_dir],fires)
             print("Current dir returned in navigation:" + directions[current_dir])
-        else:
-            return current_dir
+    return current_dir
 
 
 def main():
     try:
-        wait_ready_sensors()
-        #mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
-        #PLATFORM_MOTOR.reset_encoder()
-        #wave = sa.WaveObject.from_wave_file("music/tokyo_drift.wav")
-        payload = pathfind()
-        #tokyo_drift = wave.play()
-        coordinateConversion(payload[0], payload[1])
-        #tokyo_drift.stop()
-        wave = sa.WaveObject.from_wave_file("music/mario_complete.wav")
-        mario = wave.play()
-        PLATFORM_MOTOR.set_position(0)
-        mario.wait_done()
-        print("nani")
-        #left_rotation_with_gyro(90)
-        #LEFT_MOTOR.set_position_relative(90)
-        #RIGHT_MOTOR.set_position_relative(-90)
-        #wait_ready_sensors()
+        while True:
+            wait_ready_sensors()
+            #mixer.music().load("/SeisLechesFinal/music/tokyo_drift.ogg")
+            PLATFORM_MOTOR.reset_encoder()
+            wave = sa.WaveObject.from_wave_file("music/tokyo_drift.wav")
+            payload = pathfind()
+            tokyo_drift = wave.play()
+            last_dir = coordinateConversion(payload[0], payload[1])
+            tokyo_drift.stop()
+            wave = sa.WaveObject.from_wave_file("music/mario_complete.wav")
+            mario = wave.play()
+            PLATFORM_MOTOR.set_position(0)
+            if last_dir == 1:
+                right_rotation_with_gyro(180)
+            else:
+                right_rotation_with_gyro(90)
+            mario.wait_done()
+            print("nani")
     except Exception as e:
         print(e)
     finally:
